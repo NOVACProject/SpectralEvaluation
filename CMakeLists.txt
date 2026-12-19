@@ -59,6 +59,7 @@ add_library(NovacSpectralEvaluation
     ${DIALOGCONTROLLERS_HEADERS}
     ${DIALOGCONTROLLERS_SOURCES}
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/Air.h
+    ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/Constants.h
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/DateTime.h
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/Definitions.h
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/EstimatedValue.h

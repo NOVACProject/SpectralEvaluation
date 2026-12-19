@@ -1,10 +1,6 @@
 #pragma once
 #include <SpectralEvaluation/Spectra/Spectrum.h>
 
-#ifndef M_PI
-#define M_PI 3.141592
-#endif
-
 namespace MathFit
 {
     class CVector;
@@ -256,7 +252,6 @@ namespace Doasis
         }
 
     private:
-
 
         /// <summary>
         /// Calculates the vibrational raman spectrum of the given spectrum. Test function by J. Lampel

@@ -21,8 +21,6 @@ enum class StandardMolecule
 
 std::string ToString(StandardMolecule molecule);
 
-const double AVOGADROS_NUMBER = 6.02214179e23;
-
 /** The class <b>Molecule</b> is used to pass the properties of an individual
     molecule to different parts of the program. The main usage (for now) is
     passing on the molecular weight to convert from molec/cm2 to kg/m2.

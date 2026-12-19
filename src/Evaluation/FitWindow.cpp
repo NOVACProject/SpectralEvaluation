@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/Evaluation/FitWindow.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/StringUtils.h>
 #include <SpectralEvaluation/Evaluation/CrossSectionData.h>
 
@@ -162,7 +163,7 @@ void ScaleReferencesToMolecCm2(CFitWindow& window)
         if (thisReference.m_isFiltered)
         {
             // Convert from ppmm to moleculues / cm2
-            Multiply(*thisReference.m_data, (1.0 / 2.5e15));
+            Multiply(*thisReference.m_data, (1.0 / novac::MOLECULES_PER_CM2_PER_PPMM));
         }
     }
 }

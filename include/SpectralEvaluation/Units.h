@@ -1,5 +1,6 @@
 #pragma once
 
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Definitions.h>
 
 namespace novac
@@ -38,7 +39,7 @@ public:
     double value = 0.0;
 
     // Returns the angle converted to radians.
-    double InRadians() const { return this->value * DEGREETORAD; }
+    double InRadians() const { return this->value * DEGREES_TO_RADIANS; }
 
     // Retuns the angle in degrees
     double InDegrees() const { return this->value; }

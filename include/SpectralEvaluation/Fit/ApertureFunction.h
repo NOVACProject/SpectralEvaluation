@@ -8,7 +8,7 @@
 #define APERTUREFUNCTION_H_020523
 
 #if !defined(PI)
-#define PI 3.14152965
+#define PI 3.14159265358979323846 // NOVAC change: corrected the value of pi (was 3.14152965)
 #endif
 
 #include "ConvolutionCoreFunction.h"

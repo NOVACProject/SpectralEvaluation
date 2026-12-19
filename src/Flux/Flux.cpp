@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/Flux/Flux.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Definitions.h>
 
 #include <assert.h>
@@ -17,7 +18,7 @@ double CalculateFluxFlatScanner(const double* scanAngle, const double* column, d
     double totalFlux = 0;
 
     // the wind factor
-    const double windFactor = std::abs(std::cos(DEGREETORAD * (windDirection - compass)));
+    const double windFactor = std::abs(std::cos(novac::DEGREES_TO_RADIANS * (windDirection - compass)));
 
     // now calculate the flux
     for (size_t i = 0; i < nDataPoints - 1; ++i)
@@ -28,12 +29,12 @@ double CalculateFluxFlatScanner(const double* scanAngle, const double* column, d
             continue; // the distance-calculation has a singularity at +-90 degrees so just skip those points!
 
         // The vertical columns
-        const double VCD1 = (column[i] - offset) * std::cos(DEGREETORAD * scanAngle[i]);
-        const double VCD2 = (column[i + 1] - offset) * std::cos(DEGREETORAD * scanAngle[i + 1]);
+        const double VCD1 = (column[i] - offset) * std::cos(novac::DEGREES_TO_RADIANS * scanAngle[i]);
+        const double VCD2 = (column[i + 1] - offset) * std::cos(novac::DEGREES_TO_RADIANS * scanAngle[i + 1]);
 
         // calculating the horisontal distance
-        const double TAN1 = std::tan(DEGREETORAD * scanAngle[i]);
-        const double TAN2 = std::tan(DEGREETORAD * scanAngle[i + 1]);
+        const double TAN1 = std::tan(novac::DEGREES_TO_RADIANS * scanAngle[i]);
+        const double TAN2 = std::tan(novac::DEGREES_TO_RADIANS * scanAngle[i + 1]);
         const double distance = relativePlumeHeight * std::abs(TAN2 - TAN1);
 
         // The average vertical column
@@ -64,8 +65,8 @@ double CalculateFluxConicalScanner(const double* scanAngle, const double* column
     double flux = 0;
 
     // convert the angles to radians
-    tilt *= DEGREETORAD;
-    coneAngle *= DEGREETORAD;
+    tilt *= novac::DEGREES_TO_RADIANS;
+    coneAngle *= novac::DEGREES_TO_RADIANS;
 
     // local-data buffer to store the intermediate calculations
     std::vector<double> alpha(nDataPoints, 0.0);
@@ -90,7 +91,7 @@ double CalculateFluxConicalScanner(const double* scanAngle, const double* column
         scd[i] = column[i] - offset;
 
         // The scan-angles, in radians
-        alpha[i] = scanAngle[i] * DEGREETORAD;
+        alpha[i] = scanAngle[i] * novac::DEGREES_TO_RADIANS;
 
         // cosine and sine of the scan-angle
         const double cos_alpha = std::cos(alpha[i]);
@@ -120,7 +121,7 @@ double CalculateFluxConicalScanner(const double* scanAngle, const double* column
     // Now make the actual flux-calculation
     for (size_t i = 0; i < nDataPoints - 2; ++i)
     {
-        if (std::abs(std::abs(alpha[i]) - HALF_PI) < 1e-2 || std::abs(std::abs(alpha[i + 1]) - HALF_PI) < 1e-2)
+        if (std::abs(std::abs(alpha[i]) - novac::MATH_HALF_PI) < 1e-2 || std::abs(std::abs(alpha[i + 1]) - novac::MATH_HALF_PI) < 1e-2)
         {
             continue;// This algorithm does not work very well for scanangles around +-90 degrees
         }
@@ -135,7 +136,7 @@ double CalculateFluxConicalScanner(const double* scanAngle, const double* column
         double coneCompass = atan2(y[i + 1] - y[i], x[i + 1] - x[i]);
 
         // The wind-factor 
-        double windFactor = std::abs(std::sin(DEGREETORAD * (windDirection - compass) - coneCompass));
+        double windFactor = std::abs(std::sin(novac::DEGREES_TO_RADIANS * (windDirection - compass) - coneCompass));
 
         // The partial flux
         double partialFlux = avgVCD * S * windSpeed * windFactor;
@@ -170,8 +171,8 @@ double CalculateFluxHeidelbergScanner(const double* scanAngle1, const double* sc
         scd[i] = column[i + 1] - offset;
 
         // The scan-angles, in radians
-        elev[i] = scanAngle1[i] * DEGREETORAD;
-        azim[i] = scanAngle2[i] * DEGREETORAD;
+        elev[i] = scanAngle1[i] * novac::DEGREES_TO_RADIANS;
+        azim[i] = scanAngle2[i] * novac::DEGREES_TO_RADIANS;
 
         double tan_elev = std::tan(elev[i]);
         double cos_elev = std::cos(elev[i]);
@@ -194,7 +195,7 @@ double CalculateFluxHeidelbergScanner(const double* scanAngle1, const double* sc
     /*TODO: flux calculations for Heidelberg instrument differ from Gothenborg instrument because local and global coordinate system do not differ!!!! Define another loop for Heidelberg?*/
     for (size_t i = 0; i < nDataPoints - 2; ++i)
     {
-        if (std::abs(std::abs(elev[i]) - HALF_PI) < 1e-2 || std::abs(std::abs(elev[i + 1]) - HALF_PI) < 1e-2)
+        if (std::abs(std::abs(elev[i]) - novac::MATH_HALF_PI) < 1e-2 || std::abs(std::abs(elev[i + 1]) - novac::MATH_HALF_PI) < 1e-2)
             continue;// This algorithm does not work very well for scanangles around +-90 degrees
 
         // The average vertical column
@@ -207,7 +208,7 @@ double CalculateFluxHeidelbergScanner(const double* scanAngle1, const double* sc
         double DirectionCompass = atan2(y[i + 1] - y[i], x[i + 1] - x[i]);
 
         // The wind-factor HD: compass=azim[i]
-        double windFactor = std::abs(std::sin(DEGREETORAD * windDirection - DirectionCompass));
+        double windFactor = std::abs(std::sin(novac::DEGREES_TO_RADIANS * windDirection - DirectionCompass));
 
         // The partial flux
         partialFlux = avgVCD * S * windSpeed * windFactor;

@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/Spectra/Scattering.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Spectra/Spectrum.h>
 #include <SpectralEvaluation/Fit/CubicSplineFunction.h>
 #include <SpectralEvaluation/Fit/Vector.h>
@@ -30,12 +31,12 @@
 
 using namespace MathFit;
 
-static const double RAD_DEG = (M_PI / 180.0);
+static const double RAD_DEG = novac::DEGREES_TO_RADIANS;
 
 // Naturkonstanten (NC)
-static const double NC_C = 2.99792458e8;			// Lichtgeschwindigkeit [m/s]
-static const double NC_H = 6.6260755e-34;			// Plancksches Wirkungsquantum h [J s]
-static const double NC_Kb = 1.380658e-23;			// Boltzmannsche Konstante kB [J/K]
+static const double NC_C = novac::SPEED_OF_LIGHT;			// Lichtgeschwindigkeit [m/s]
+static const double NC_H = novac::PLANCK_CONSTANT;			// Plancksches Wirkungsquantum h [J s]
+static const double NC_Kb = novac::BOLTZMANN_CONSTANT;			// Boltzmannsche Konstante kB [J/K]
 
 // Konstantendefinitionen
 static const int GASE = 2;
@@ -44,7 +45,7 @@ static const double DEPOL_RAM = (6.0 / 7.0);   // Depolarisationsfaktor raman
 
 // spezielle Faktoren
 static const double HC_K = ((NC_H * NC_C) / NC_Kb);	// hc/k
-static const double CALIBRATE_SIGMA = ((256.0 * M_PI * M_PI * M_PI * M_PI * M_PI) / 27.0 * 1.0e-20 * HC_K);
+static const double CALIBRATE_SIGMA = ((256.0 * novac::MATH_PI * novac::MATH_PI * novac::MATH_PI * novac::MATH_PI * novac::MATH_PI) / 27.0 * 1.0e-20 * HC_K);
 
 namespace Doasis
 {

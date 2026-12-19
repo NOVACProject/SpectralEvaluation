@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/Evaluation/CrossSectionData.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Evaluation/BasicMath.h>
 #include <SpectralEvaluation/Fit/Vector.h>
 #include <SpectralEvaluation/Spectra/Grid.h>
@@ -281,7 +282,7 @@ void HighPassFilter(CCrossSectionData& crossSection, CrossSectionUnit desiredOut
 {
     CBasicMath mathObject;
 
-    const double ppmmScaleFactor = 2.5e15; // magic scaling factor from molec/cm2 to ppmm.
+    const double ppmmScaleFactor = novac::MOLECULES_PER_CM2_PER_PPMM;
     const int length = (int)crossSection.m_crossSection.size();
 
     mathObject.Mul(crossSection.m_crossSection.data(), length, -ppmmScaleFactor);

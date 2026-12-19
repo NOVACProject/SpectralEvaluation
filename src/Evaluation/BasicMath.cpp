@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <SpectralEvaluation/Evaluation/BasicMath.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Fit/GaussFunction.h>
 #include <SpectralEvaluation/Fit/CubicSplineFunction.h>
 #include <SpectralEvaluation/Fit/StandardMetricFunction.h>
@@ -537,7 +538,7 @@ void CBasicMath::FillGauss(double* fData, int iSize, double fA, double fSigma, d
         fData[i] /= -2 * fSigma * fSigma;
         fData[i] = exp(fData[i]);
         if (fScale == 0)
-            fData[i] /= fSigma * 2.506628275 /* := sqrt(2 * PI) */;
+            fData[i] /= fSigma * sqrt(novac::MATH_TWO_PI);
         else
             fData[i] *= fScale;
     }
@@ -741,7 +742,7 @@ void CBasicMath::DFourier(double data[], unsigned long nn, int isign)
     while (n > mmax)
     {
         istep = mmax << 1;
-        theta = isign * (6.28318530717959 / mmax);
+        theta = isign * (novac::MATH_TWO_PI / mmax);
         wtemp = sin(0.5 * theta);
         wpr = -2.0 * wtemp * wtemp;
         wpi = sin(theta);
