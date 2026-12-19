@@ -1,6 +1,6 @@
 # Adding the Common helper files
 
-cmake_minimum_required (VERSION 3.6)
+cmake_minimum_required (VERSION 3.10)
 
 set(SPECTRUM_CALIBRATION_HEADERS
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/Calibration/Correspondence.h

@@ -1,6 +1,6 @@
 # This is the main project of Novac Post Processing Program (NovacPPP)
 
-cmake_minimum_required (VERSION 3.6)
+cmake_minimum_required (VERSION 3.10)
 
 set(PppLib_INCLUDE_DIRS ${CMAKE_CURRENT_LIST_DIR}/include CACHE STRING "PPPLib headers")
 

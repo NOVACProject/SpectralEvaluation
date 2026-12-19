@@ -1,7 +1,7 @@
 # This is the main project of Novac SpectralEvaluation library which is an extract
 #  of the shared classes and function used by the Novac software.
 
-cmake_minimum_required (VERSION 3.6)
+cmake_minimum_required (VERSION 3.10)
 
 get_directory_property(hasParent PARENT_DIRECTORY)
 

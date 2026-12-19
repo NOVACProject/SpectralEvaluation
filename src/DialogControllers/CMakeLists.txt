@@ -1,6 +1,6 @@
 # Adding the DialogControllers
 
-cmake_minimum_required (VERSION 3.6)
+cmake_minimum_required (VERSION 3.10)
 
 set(DIALOGCONTROLLERS_HEADERS
     ${SPECTRALEVAUATION_INCLUDE_DIRS}/SpectralEvaluation/DialogControllers/InstrumentCalibrationInput.h
