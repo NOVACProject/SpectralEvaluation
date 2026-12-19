@@ -30,7 +30,7 @@ public:
     angle_degrees_t() = default;
     angle_degrees_t(const angle_degrees_t& other) = default;
     angle_degrees_t(angle_degrees_t&& other) = default;
-    angle_degrees_t(double v) : value(v) { }
+    explicit angle_degrees_t(double v) : value(v) { }
 
     angle_degrees_t& operator=(const angle_degrees_t& other) { this->value = other.value; return *this; }
     angle_degrees_t& operator=(angle_degrees_t&& other) noexcept { this->value = other.value; return *this; }

@@ -107,10 +107,10 @@ SolarPosition GetSunPosition(const CDateTime& gmtTime, CGPSData position)
     HorizontalCoordinates(position.m_latitude, H, dec, elev, sAzim);
 
     // Convert the elevation into sza
-    result.zenithAngle = 90.0 - elev;
+    result.zenithAngle = angle_degrees_t(90.0 - elev);
 
     // Convert the azimuth to a value counted from the north and 
-    result.azimuth = fmod(180.0 + sAzim, 360.0);
+    result.azimuth = angle_degrees_t(fmod(180.0 + sAzim, 360.0));
 
     return result;
 }
