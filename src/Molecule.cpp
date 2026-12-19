@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/Molecule.h>
+#include <SpectralEvaluation/Constants.h>
 
 namespace novac
 {
@@ -48,7 +49,7 @@ Molecule::Molecule(StandardMolecule molec)
 
 double Molecule::Convert_MolecCm2_to_kgM2(double molec_cm2) const
 {
-    return molec_cm2 * (10.0) * this->molecularWeight / AVOGADROS_NUMBER;
+    return molec_cm2 * (10.0) * this->molecularWeight / novac::AVOGADRO_CONSTANT;
 }
 
 }  // namespace novac

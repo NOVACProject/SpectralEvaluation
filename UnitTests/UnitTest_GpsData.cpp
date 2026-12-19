@@ -23,7 +23,7 @@ TEST_CASE("GpsMath::Distance", "[GpsData]")
 
         const double fromEifelTowerToArcDeTriomphe = novac::GpsMath::Distance(sourceLat, sourceLon, destinationLat, destinationLon);
 
-        REQUIRE(Approx(1708.08) == fromEifelTowerToArcDeTriomphe);
+        REQUIRE(Approx(1708.105) == fromEifelTowerToArcDeTriomphe);
     }
 
     SECTION("Distance from Eifel tower to Arc de Triomphe (struct)")
@@ -33,7 +33,7 @@ TEST_CASE("GpsMath::Distance", "[GpsData]")
 
         const double fromEifelTowerToArcDeTriomphe = novac::GpsMath::Distance(source, destination);
 
-        REQUIRE(Approx(1708.08) == fromEifelTowerToArcDeTriomphe);
+        REQUIRE(Approx(1708.105) == fromEifelTowerToArcDeTriomphe);
     }
 
     SECTION("From A to B equals distance from B to A (double)")

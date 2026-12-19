@@ -118,7 +118,7 @@ namespace MathFit
   }
 
   template <class T>
-  const double BSplineBase<T>::PI = 3.1415927;
+  const double BSplineBase<T>::PI = 3.14159265358979323846; // NOVAC change: full precision (was 3.1415927)
 
   template <class T>
   const char* BSplineBase<T>::ImplVersion()

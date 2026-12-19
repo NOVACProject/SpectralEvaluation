@@ -1,4 +1,5 @@
 #include <SpectralEvaluation/GPSData.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/Definitions.h>
 #include <cmath>
 #include <algorithm>
@@ -97,15 +98,12 @@ CNamedLocation& CNamedLocation::operator =(const CNamedLocation& other)
     return *this;
 }
 
-// R_Earth is the radius of the Earth, in meters.
-static const double R_Earth = 6367000;
-
 double GpsMath::Distance(double lat1, double lon1, double lat2, double lon2)
 {
-    lat1 = lat1 * DEGREETORAD;
-    lat2 = lat2 * DEGREETORAD;
-    lon1 = lon1 * DEGREETORAD;
-    lon2 = lon2 * DEGREETORAD;
+    lat1 = lat1 * novac::DEGREES_TO_RADIANS;
+    lat2 = lat2 * novac::DEGREES_TO_RADIANS;
+    lon1 = lon1 * novac::DEGREES_TO_RADIANS;
+    lon2 = lon2 * novac::DEGREES_TO_RADIANS;
 
     const double dLon = lon2 - lon1;
     const double dLat = lat2 - lat1;
@@ -117,17 +115,17 @@ double GpsMath::Distance(double lat1, double lon1, double lat2, double lon2)
 
     const double a = std::pow((std::sin(dLat / 2.0)), 2.0) + std::cos(lat1) * std::cos(lat2) * std::pow((std::sin(dLon / 2.0)), 2.0);
     const double c = 2 * std::asin(std::min(1.0, std::sqrt(a)));
-    const double distance = R_Earth * c;
+    const double distance = novac::EARTH_RADIUS_METERS * c;
 
     return distance;
 }
 
 double GpsMath::Distance(CGPSData position1, CGPSData position2)
 {
-    const double lat1 = position1.m_latitude * DEGREETORAD;
-    const double lat2 = position2.m_latitude * DEGREETORAD;
-    const double lon1 = position1.m_longitude * DEGREETORAD;
-    const double lon2 = position2.m_longitude * DEGREETORAD;
+    const double lat1 = position1.m_latitude * novac::DEGREES_TO_RADIANS;
+    const double lat2 = position2.m_latitude * novac::DEGREES_TO_RADIANS;
+    const double lon1 = position1.m_longitude * novac::DEGREES_TO_RADIANS;
+    const double lon2 = position2.m_longitude * novac::DEGREES_TO_RADIANS;
 
     const double dLon = lon2 - lon1;
     const double dLat = lat2 - lat1;
@@ -139,17 +137,17 @@ double GpsMath::Distance(CGPSData position1, CGPSData position2)
 
     const double a = std::pow((std::sin(dLat / 2.0)), 2.0) + std::cos(lat1) * std::cos(lat2) * std::pow((std::sin(dLon / 2.0)), 2.0);
     const double c = 2 * std::asin(std::min(1.0, std::sqrt(a)));
-    const double distance = R_Earth * c;
+    const double distance = novac::EARTH_RADIUS_METERS * c;
 
     return distance;
 }
 
 double GpsMath::Bearing(double lat1, double lon1, double lat2, double lon2)
 {
-    lat1 = lat1 * DEGREETORAD;
-    lat2 = lat2 * DEGREETORAD;
-    lon1 = lon1 * DEGREETORAD;
-    lon2 = lon2 * DEGREETORAD;
+    lat1 = lat1 * novac::DEGREES_TO_RADIANS;
+    lat2 = lat2 * novac::DEGREES_TO_RADIANS;
+    lon1 = lon1 * novac::DEGREES_TO_RADIANS;
+    lon2 = lon2 * novac::DEGREES_TO_RADIANS;
     const double dLat = lat1 - lat2;
     const double dLon = lon1 - lon2;
 
@@ -163,19 +161,19 @@ double GpsMath::Bearing(double lat1, double lon1, double lat2, double lon2)
 
     if (tmpAngle < 0)
     {
-        tmpAngle = TWO_PI + tmpAngle;
+        tmpAngle = novac::MATH_TWO_PI + tmpAngle;
     }
 
-    tmpAngle = RADTODEGREE * tmpAngle;
+    tmpAngle = novac::RADIANS_TO_DEGREES * tmpAngle;
     return tmpAngle;
 }
 
 double GpsMath::Bearing(CGPSData position1, CGPSData position2)
 {
-    const double lat1 = position1.m_latitude * DEGREETORAD;
-    const double lat2 = position2.m_latitude * DEGREETORAD;
-    const double lon1 = position1.m_longitude * DEGREETORAD;
-    const double lon2 = position2.m_longitude * DEGREETORAD;
+    const double lat1 = position1.m_latitude * novac::DEGREES_TO_RADIANS;
+    const double lat2 = position2.m_latitude * novac::DEGREES_TO_RADIANS;
+    const double lon1 = position1.m_longitude * novac::DEGREES_TO_RADIANS;
+    const double lon2 = position2.m_longitude * novac::DEGREES_TO_RADIANS;
     const double dLat = lat1 - lat2;
     const double dLon = lon1 - lon2;
 
@@ -189,22 +187,22 @@ double GpsMath::Bearing(CGPSData position1, CGPSData position2)
 
     if (tmpAngle < 0)
     {
-        tmpAngle = TWO_PI + tmpAngle;
+        tmpAngle = novac::MATH_TWO_PI + tmpAngle;
     }
 
-    tmpAngle = RADTODEGREE * tmpAngle;
+    tmpAngle = novac::RADIANS_TO_DEGREES * tmpAngle;
     return tmpAngle;
 }
 
 void GpsMath::CalculateDestination(double lat1, double lon1, double dist, double az, double& lat2, double& lon2)
 {
 
-    const double dR = dist / R_Earth;
+    const double dR = dist / novac::EARTH_RADIUS_METERS;
 
     // convert to radians
-    lat1 = lat1 * DEGREETORAD;
-    lon1 = lon1 * DEGREETORAD;
-    az = az * DEGREETORAD;
+    lat1 = lat1 * novac::DEGREES_TO_RADIANS;
+    lon1 = lon1 * novac::DEGREES_TO_RADIANS;
+    az = az * novac::DEGREES_TO_RADIANS;
 
     // calculate the second point
     lat2 = asin(std::sin(lat1) * std::cos(dR) + std::cos(lat1) * std::sin(dR) * std::cos(az));
@@ -212,18 +210,18 @@ void GpsMath::CalculateDestination(double lat1, double lon1, double dist, double
     lon2 = lon1 + atan2(std::sin(az) * std::sin(dR) * std::cos(lat1), std::cos(dR) - std::sin(lat1) * std::sin(lat2));
 
     // convert back to degrees
-    lat2 = lat2 * RADTODEGREE;
-    lon2 = lon2 * RADTODEGREE;
+    lat2 = lat2 * novac::RADIANS_TO_DEGREES;
+    lon2 = lon2 * novac::RADIANS_TO_DEGREES;
 }
 
 CGPSData GpsMath::CalculateDestination(CGPSData origin, double dist, double az)
 {
-    const double dR = dist / R_Earth;
+    const double dR = dist / novac::EARTH_RADIUS_METERS;
 
     // convert to radians
-    const double lat1 = origin.m_latitude * DEGREETORAD;
-    const double lon1 = origin.m_longitude * DEGREETORAD;
-    az = az * DEGREETORAD;
+    const double lat1 = origin.m_latitude * novac::DEGREES_TO_RADIANS;
+    const double lon1 = origin.m_longitude * novac::DEGREES_TO_RADIANS;
+    az = az * novac::DEGREES_TO_RADIANS;
 
     // calculate the second point
     const double lat2 = asin(std::sin(lat1) * std::cos(dR) + std::cos(lat1) * std::sin(dR) * std::cos(az));
@@ -231,7 +229,7 @@ CGPSData GpsMath::CalculateDestination(CGPSData origin, double dist, double az)
     const double lon2 = lon1 + atan2(std::sin(az) * std::sin(dR) * std::cos(lat1), std::cos(dR) - std::sin(lat1) * std::sin(lat2));
 
     // convert back to degrees
-    return CGPSData(lat2 * RADTODEGREE, lon2 * RADTODEGREE, 0.0);
+    return CGPSData(lat2 * novac::RADIANS_TO_DEGREES, lon2 * novac::RADIANS_TO_DEGREES, 0.0);
 }
 
 } // namespace novac

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SpectralEvaluation/Constants.h>
+
 /** Not initialized values are set to 'NOT_A_NUMBER' to indicate that a value is missing.
 This can e.g. be the case if only the wind-direction (and not the wind speed)
 is known by an element in the database (which can be the case if a the
@@ -10,15 +12,7 @@ wind direction was calculated by combining two scans). */
 // TODO: Remove, this is only used for fixed size arrays, which we should try to avoid.
 #define MAX_N_REFERENCES 10
 
-// converts degrees to radians
-#define DEGREETORAD 0.017453 
-
-// converts radians to degrees
-#define RADTODEGREE 57.295791
-
-// a quite familiar constant
-#define TWO_PI 6.28318
-#define HALF_PI 1.5708
-#ifndef M_PI
-    #define M_PI 3.141592
-#endif
+// Deprecated: use novac::DEGREES_TO_RADIANS and novac::RADIANS_TO_DEGREES from Constants.h.
+// These remain only until the programs have moved to the constants, then they will be removed.
+#define DEGREETORAD (novac::DEGREES_TO_RADIANS)
+#define RADTODEGREE (novac::RADIANS_TO_DEGREES)

@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include <SpectralEvaluation/DialogControllers/ReferenceCreationController.h>
+#include <SpectralEvaluation/Constants.h>
 #include <SpectralEvaluation/StringUtils.h>
 #include <SpectralEvaluation/VectorUtils.h>
 #include <SpectralEvaluation/Evaluation/BasicMath.h>
@@ -150,14 +151,14 @@ void ReferenceCreationController::ConvolveReference(const novac::InstrumentCalib
         }
         else
         {
-            math.Mul(m_resultingCrossSection->m_crossSection.data(), length, -2.5e15);
+            math.Mul(m_resultingCrossSection->m_crossSection.data(), length, -novac::MOLECULES_PER_CM2_PER_PPMM);
             math.Delog(m_resultingCrossSection->m_crossSection.data(), length);
             math.HighPassBinomial(m_resultingCrossSection->m_crossSection.data(), length, 500);
             math.Log(m_resultingCrossSection->m_crossSection.data(), length);
 
             if (m_unitSelection == 1)
             {
-                math.Div(m_resultingCrossSection->m_crossSection.data(), length, 2.5e15);
+                math.Div(m_resultingCrossSection->m_crossSection.data(), length, novac::MOLECULES_PER_CM2_PER_PPMM);
             }
         }
     }
@@ -168,7 +169,7 @@ void ReferenceCreationController::ConvolveReference(const novac::InstrumentCalib
             const int length = (int)m_resultingCrossSection->m_crossSection.size();
 
             CBasicMath math;
-            math.Mul(m_resultingCrossSection->m_crossSection.data(), length, 2.5e15);
+            math.Mul(m_resultingCrossSection->m_crossSection.data(), length, novac::MOLECULES_PER_CM2_PER_PPMM);
         }
         else
         {
