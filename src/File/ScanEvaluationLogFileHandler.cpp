@@ -1194,7 +1194,7 @@ void CScanEvaluationLogFileHandler::SortScanStartTimes(std::vector<CDateTime>& t
         });
 }
 
-bool CScanEvaluationLogFileHandler::WriteEvaluationLog(const std::string fileName)
+bool CScanEvaluationLogFileHandler::WriteEvaluationLog(const std::string /*fileName*/)
 {
     std::string string, specieName;
     std::string wsSrc, wdSrc, phSrc;
