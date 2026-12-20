@@ -7,6 +7,7 @@
 #include <SpectralEvaluation/Spectra/Grid.h>
 #include <SpectralEvaluation/Air.h>
 #include <SpectralEvaluation/Math/FFT.h>
+#include <cstdint>
 #include <iostream>
 #include <assert.h>
 #include <limits>

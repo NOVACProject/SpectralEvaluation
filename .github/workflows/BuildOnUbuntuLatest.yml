@@ -9,7 +9,13 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-22.04
+    # 22.04 has GCC 11 and 24.04 has GCC 13, which is stricter about missing standard includes.
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
 
     steps:
     - uses: actions/checkout@v5
