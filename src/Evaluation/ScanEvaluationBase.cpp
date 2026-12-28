@@ -185,21 +185,6 @@ bool ScanEvaluationBase::GetSkySpectrumFromFile(const std::string& filename, CSp
     return false;
 }
 
-double GetSpectrumMaximumIntensity(const CSpectrum& spectrum)
-{
-    if (EqualsIgnoringCase(spectrum.m_info.m_specModelName, "S2000"))
-    {
-        // Default spectrometer model. May or may not be correct
-        const auto& model = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spectrum.m_info.m_device);
-        return model.maximumIntensityForSingleReadout;
-    }
-    else
-    {
-        // The model is not the default, assume this is correct.
-        return CSpectrometerDatabase::GetInstance().GetModel(spectrum.m_info.m_specModelName).maximumIntensityForSingleReadout;
-    }
-}
-
 int ScanEvaluationBase::GetIndexOfSpectrumWithBestIntensity(novac::LogContext context, const CFitWindow& fitWindow, const novac::SpectrometerModel& spectrometerModel, CScanFileHandler& scan)
 {
     const int INDEX_OF_SKYSPECTRUM = -1;

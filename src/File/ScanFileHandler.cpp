@@ -3,6 +3,7 @@
 #include <SpectralEvaluation/Spectra/SpectrometerModel.h>
 
 #include <sstream>
+#include <stdexcept>
 
 #ifdef _MSC_VER
 #pragma warning (push, 4)
@@ -14,6 +15,30 @@ namespace novac
 CScanFileHandler::CScanFileHandler(ILogger& log)
     : m_log(log)
 {
+}
+
+void CScanFileHandler::SetSpectrometerModel(const SpectrometerModel& model)
+{
+    if (model.IsUnknown())
+    {
+        throw std::invalid_argument("Cannot use an unknown spectrometer model for reading a scan file.");
+    }
+    if (!(model.maximumIntensityForSingleReadout > 0.0))
+    {
+        throw std::invalid_argument("The maximum intensity of the spectrometer model '" + model.modelName + "' must be larger than zero.");
+    }
+
+    m_spectrometerModel.Set(model);
+}
+
+void CScanFileHandler::ApplySpectrometerModel(CSpectrum& spec) const
+{
+    if (m_spectrometerModel.HasValue())
+    {
+        const SpectrometerModel model = m_spectrometerModel.Value();
+        spec.m_info.m_average = model.averagesSpectra;
+        spec.m_info.m_specModelName = model.modelName;
+    }
 }
 
 bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::string& fileName)
@@ -244,11 +269,18 @@ int CScanFileHandler::GetNextSpectrum(novac::LogContext context, CSpectrum& spec
 
     UpdateStartAndStopTimeOfScan(spec);
 
-    // Extract the spectrometer-model from the serial-number of the spectrometer
-    SpectrometerModel spectrometer = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spec.m_info.m_device);
+    if (m_spectrometerModel.HasValue())
+    {
+        ApplySpectrometerModel(spec);
+    }
+    else
+    {
+        // Extract the spectrometer-model from the serial-number of the spectrometer
+        SpectrometerModel spectrometer = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spec.m_info.m_device);
 
-    spec.m_info.m_average = spectrometer.averagesSpectra;
-    spec.m_info.m_specModelName = spectrometer.modelName;
+        spec.m_info.m_average = spectrometer.averagesSpectra;
+        spec.m_info.m_specModelName = spectrometer.modelName;
+    }
 
     return 1;
 }
@@ -281,6 +313,7 @@ int CScanFileHandler::GetSpectrum(novac::LogContext context, CSpectrum& spec, lo
     }
 
     UpdateStartAndStopTimeOfScan(spec);
+    ApplySpectrometerModel(spec);
 
     return 1;
 }
@@ -297,35 +330,36 @@ void CScanFileHandler::UpdateStartAndStopTimeOfScan(novac::CSpectrum& spec)
     }
 }
 
-int CopySpectrumIfNotNull(const std::unique_ptr<CSpectrum>& possibleNullSource, CSpectrum& destination)
+int CScanFileHandler::CopyStoredSpectrum(const std::unique_ptr<CSpectrum>& storedSpectrum, CSpectrum& spec) const
 {
-    if (possibleNullSource == nullptr)
+    if (storedSpectrum == nullptr)
     {
         return 1;
     }
 
-    destination = *possibleNullSource;
+    spec = *storedSpectrum;
+    ApplySpectrometerModel(spec);
     return 0;
 }
 
 int CScanFileHandler::GetDark(CSpectrum& spec) const
 {
-    return CopySpectrumIfNotNull(this->m_dark, spec);
+    return CopyStoredSpectrum(m_dark, spec);
 }
 
 int CScanFileHandler::GetSky(CSpectrum& spec) const
 {
-    return CopySpectrumIfNotNull(this->m_sky, spec);
+    return CopyStoredSpectrum(m_sky, spec);
 }
 
 int CScanFileHandler::GetOffset(CSpectrum& spec) const
 {
-    return CopySpectrumIfNotNull(this->m_offset, spec);
+    return CopyStoredSpectrum(m_offset, spec);
 }
 
 int CScanFileHandler::GetDarkCurrent(CSpectrum& spec) const
 {
-    return CopySpectrumIfNotNull(this->m_darkCurrent, spec);
+    return CopyStoredSpectrum(m_darkCurrent, spec);
 }
 
 const CGPSData CScanFileHandler::GetGPS() const

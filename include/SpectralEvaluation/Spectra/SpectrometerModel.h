@@ -8,6 +8,17 @@ namespace novac
 
 class CSpectrumInfo;
 
+/// Describes the properties of one type of spectrometer.
+///
+/// The maximum possible intensity of a spectrum depends on the range of the ADC (maximumIntensityForSingleReadout)
+/// and on how the readouts are combined into one spectrum (averagesSpectra):
+///   - Averaging spectrometer: the maximum is the range of the ADC, regardless of the number of readouts.
+///   - Co-adding spectrometer: the maximum is the range of the ADC times the number of readouts.
+/// Use FullDynamicRangeForSpectrum to get the maximum for a particular spectrum.
+///
+/// The spectrum files (.pak and .std) don't contain the range of the ADC nor if the spectrum is an average.
+/// A program which knows which spectrometer was used should hence pass that model on, e.g. using
+/// CScanFileHandler::SetSpectrometerModel. If the model isn't known then use ResolveSpectrometerModel.
 struct SpectrometerModel
 {
     struct PixelRange
@@ -40,7 +51,7 @@ struct SpectrometerModel
 
     // The maximum intensity of a single readout of this device, defines the dynamic range of the ADC.
     // NB: To get the maximum intensity of a particular spectrum call FullDynamicRangeForSpectrum
-    double maximumIntensityForSingleReadout = 4096;
+    double maximumIntensityForSingleReadout = 4095;
 
     // The number of pixels on the detector.
     int numberOfPixels = 2048;
@@ -61,9 +72,20 @@ struct SpectrometerModel
         For models where averagesSpectra is false, the maximum intensity of any spectrum equals maximumIntensityForSingleReadout * number of spectra */
     bool averagesSpectra = false;
 
-    /** Calculates the maximum possible intensity of the given spectrum,
-        based on the number of spectra measured and the current spectrometer model. */
+    /// Calculates the maximum possible intensity of the given spectrum,
+    /// based on the number of readouts in the spectrum and this spectrometer model.
+    /// If the spectrum doesn't contain the number of readouts, then this is estimated, see NumberOfReadouts.
+    /// @param info The information on the spectrum.
+    /// @return The maximum possible intensity.
     double FullDynamicRangeForSpectrum(const CSpectrumInfo& info) const;
+
+    /// Retrieves the number of readouts in the given spectrum.
+    /// Some spectra have the number of readouts (m_numSpec) wrongly set to zero. The number is then estimated as the
+    /// smallest number of co-added readouts which can give the peak intensity (m_peakIntensity) of the spectrum.
+    /// The estimate is only meaningful for spectra where the readouts are co-added.
+    /// @param info The information on the spectrum.
+    /// @return The number of readouts, always at least one.
+    int NumberOfReadouts(const CSpectrumInfo& info) const;
 };
 
 class CSpectrometerDatabase
@@ -77,8 +99,15 @@ public:
 
     /** @return The properties of the provided spectrometer model.
         The model name comparison is not case sensitive.
-        If the model cannot be found, then an 'unknown spectrometer' is returned. */
+        If the model cannot be found, then an 'unknown spectrometer' is returned.
+        This has the range of a 12-bit device (4095), use TryGetModel to detect that the model is missing. */
     SpectrometerModel GetModel(const std::string& modelName);
+
+    /// Retrieves a spectrometer model by name and tells if the model exists in this database.
+    /// @param modelName The name of the model, the comparison is not case sensitive.
+    /// @param model Will be set to the properties of the model if it is found, otherwise this is not changed.
+    /// @return true if the model was found.
+    bool TryGetModel(const std::string& modelName, SpectrometerModel& model) const;
 
     /** @return The properties of the spectrometer with the provided index into this database.
     If the model cannot be found, then an 'unknown spectrometer' is returned. */
@@ -126,7 +155,20 @@ private:
 
 /** Calculates the maximum intensity necessary to display a spectrum with the
     provided collection properties, based on the number of spectra measured and
-    the spectrometer model. */
+    the spectrometer model.
+    NB: The model is guessed from the serial number only, the model name in the info is ignored.
+    If the model is known, then use SpectrometerModel::FullDynamicRangeForSpectrum instead. */
 double FullDynamicRangeForSpectrum(const CSpectrumInfo& info);
+
+/// Finds the best available spectrometer model for a spectrum, using only the information in the spectrum itself.
+/// 1. The model name of the spectrum is used if it exists in the CSpectrometerDatabase. The exception is "S2000",
+///    which is the default value in CSpectrumInfo and hence doesn't tell if the model name has been set.
+/// 2. Otherwise the model is guessed from the serial number of the device.
+/// 3. If the serial number isn't recognized either, then the 'unknown spectrometer' is returned,
+///    check this using SpectrometerModel::IsUnknown.
+/// The returned model averages spectra if the found model does so or if the spectrum is marked as being an average.
+/// @param info The information on the spectrum.
+/// @return The properties of the spectrometer.
+SpectrometerModel ResolveSpectrometerModel(const CSpectrumInfo& info);
 
 }

@@ -4,8 +4,10 @@
 #include <vector>
 #include <SpectralEvaluation/DateTime.h>
 #include <SpectralEvaluation/NovacEnums.h>
+#include <SpectralEvaluation/NullableValue.h>
 #include <SpectralEvaluation/Spectra/Spectrum.h>
 #include <SpectralEvaluation/Spectra/IScanSpectrumSource.h>
+#include <SpectralEvaluation/Spectra/SpectrometerModel.h>
 
 namespace novac
 {
@@ -61,7 +63,21 @@ public:
         @return false if any error occurs */
     bool CheckScanFile(novac::LogContext context, const std::string& fileName);
 
+    /// Sets the spectrometer model which collected the scan, for programs where this is configured by the user.
+    /// The .pak files don't contain the model. Once this has been called, all spectra returned from this object (including
+    /// sky, dark, offset and dark-current) have their model name (m_specModelName) and averaging flag (m_average) set
+    /// from the given model. This can be called before or after CheckScanFile and applies until another model is set.
+    /// If this is never called, then GetNextSpectrum guesses the model from the serial number
+    /// and the other methods return spectra with the default model name.
+    /// NB: The spectra only contain the name of the model. Add custom models to the CSpectrometerDatabase as well,
+    /// such that the properties can be found from the name.
+    /// @param model The model of the spectrometer.
+    /// @throws std::invalid_argument if the model is unknown or if its maximum intensity isn't larger than zero.
+    void SetSpectrometerModel(const SpectrometerModel& model);
+
     /** Gets the next spectrum in the scan.
+        The model name and averaging flag of the spectrum are set from the model given to SetSpectrometerModel,
+        or if there is none, from the model guessed from the serial number.
         If any file-error occurs the parameter 'm_lastError' will be set.
         @param spec - will on successful return be filled with the newly read spectrum.
         @return the number of spectra read (1 if successful, otherwise 0).*/
@@ -182,6 +198,16 @@ private:
     /** The number of spectra read in to the m_spectrumBuffer
         This might not be the same as 'm_specNum' */
     unsigned int m_spectrumBufferNum = 0;
+
+    /// The spectrometer model set by the user of this class, if any.
+    Nullable<SpectrometerModel> m_spectrometerModel;
+
+    /// Sets the model name and averaging flag of the spectrum from m_spectrometerModel, if this has been set.
+    void ApplySpectrometerModel(CSpectrum& spec) const;
+
+    /// Copies one of the spectra stored in this object (e.g. m_sky) to spec and applies the spectrometer model.
+    /// @return 0 if the stored spectrum exists, else non-zero
+    int CopyStoredSpectrum(const std::unique_ptr<CSpectrum>& storedSpectrum, CSpectrum& spec) const;
 
     /** Updates the m_startTime and m_stopTime to include the timestamp of the provided spectrum */
     void UpdateStartAndStopTimeOfScan(novac::CSpectrum& spec);

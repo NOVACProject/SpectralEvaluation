@@ -58,11 +58,17 @@ public:
     size_t InsertSpecie(const std::string& name);
 
     /** Checks the goodness of fit for this spectrum.
+        The saturation level is the fit intensity divided by the maximum possible intensity of the spectrum,
+        which is the maximum of a single readout if info.m_average is set and otherwise this times the number of readouts
+        (see SpectrometerModel::NumberOfReadouts for spectra where this is missing).
+        A fit intensity of at most one is assumed to already be a saturation level.
         @param info - the information about this spectrum
+        @param spectrometer - (optional) the model of the spectrometer which collected the spectrum.
+            If this is null then the model is retrieved from the database using the model name in the info.
         @param chi2Limit - (optional) the limit of chi2 to use
         @param upperLimit - (optional) the upper limit to use on the saturation level
         @param lowerLimit - (optional) the lower limit to use on the saturation level
-        @return true if this spectrum result is evaluated to be good, otherwise returns false. */
+        @return true if this spectrum result is marked as bad (see IsBad), otherwise returns false. */
     bool CheckGoodnessOfFit(const CSpectrumInfo& info, const SpectrometerModel* spectrometer = nullptr, float chi2Limit = -1, float upperLimit = -1, float lowerLimit = -1);
 
     /** Returns true if this spectrum is judges as being an ok spectrum */

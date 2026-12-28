@@ -29,7 +29,9 @@ struct RatioEvaluationDebugInformation
     // The model name of the spectrometer which generated this measurement.
     std::string spectrometerModel;
 
-    // The full dynamic range (of one readout) of the generating spectrometer.
+    // The maximum intensity of one single readout of the generating spectrometer.
+    // NB: This is not the maximum intensity of a spectrum, since that may consist of several co-added readouts.
+    // Use SpectrometerModel::FullDynamicRangeForSpectrum to get that value.
     double spectrometerFullDynamicRange = 4095.0;
 
     // The zero-based indices of the spectra used to create the in-plume spectrum

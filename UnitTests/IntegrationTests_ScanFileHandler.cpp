@@ -2,6 +2,7 @@
 #include <SpectralEvaluation/StringUtils.h>
 #include "catch.hpp"
 #include "TestData.h"
+#include <stdexcept>
 
 namespace novac
 {
@@ -181,4 +182,111 @@ TEST_CASE("ScanFileHandler GetNextSpectrum", "[ScanFileHandler][IntegrationTests
         REQUIRE(firstCounter == secondCounter);
     }
 }
+
+TEST_CASE("ScanFileHandler - without configured model GetNextSpectrum guesses model from serial number", "[ScanFileHandler][IntegrationTests]")
+{
+    // Arrange
+    novac::ConsoleLog log;
+    novac::LogContext context;
+    CScanFileHandler sut(log);
+    REQUIRE(sut.CheckScanFile(context, TestData::GetMeasuredSpectrumName_2009175M1()));
+    CSpectrum spectrum;
+
+    SECTION("GetNextSpectrum sets the guessed model")
+    {
+        REQUIRE(1 == sut.GetNextSpectrum(context, spectrum));
+        REQUIRE("AVASPEC" == spectrum.m_info.m_specModelName);
+        REQUIRE_FALSE(spectrum.m_info.m_average);
+    }
+
+    SECTION("Sky, dark and spectra read by index keep the default model name")
+    {
+        REQUIRE(0 == sut.GetSky(spectrum));
+        REQUIRE("S2000" == spectrum.m_info.m_specModelName);
+
+        REQUIRE(0 == sut.GetDark(spectrum));
+        REQUIRE("S2000" == spectrum.m_info.m_specModelName);
+
+        REQUIRE(1 == sut.GetSpectrum(context, spectrum, 2L));
+        REQUIRE("S2000" == spectrum.m_info.m_specModelName);
+    }
+}
+
+TEST_CASE("ScanFileHandler - SetSpectrometerModel applies model to all spectra", "[ScanFileHandler][IntegrationTests]")
+{
+    // Arrange
+    novac::ConsoleLog log;
+    novac::LogContext context;
+    CScanFileHandler sut(log);
+    const SpectrometerModel configuredModel{ "ConfiguredModel", 65535, true, true };
+    CSpectrum spectrum;
+
+    SECTION("Set before CheckScanFile")
+    {
+        sut.SetSpectrometerModel(configuredModel);
+        REQUIRE(sut.CheckScanFile(context, TestData::GetMeasuredSpectrumName_2009175M1()));
+
+        REQUIRE(1 == sut.GetNextSpectrum(context, spectrum));
+        REQUIRE("ConfiguredModel" == spectrum.m_info.m_specModelName);
+        REQUIRE(spectrum.m_info.m_average);
+    }
+
+    SECTION("Set after CheckScanFile")
+    {
+        REQUIRE(sut.CheckScanFile(context, TestData::GetMeasuredSpectrumName_2009175M1()));
+        sut.SetSpectrometerModel(configuredModel);
+
+        REQUIRE(1 == sut.GetNextSpectrum(context, spectrum));
+        REQUIRE("ConfiguredModel" == spectrum.m_info.m_specModelName);
+        REQUIRE(spectrum.m_info.m_average);
+
+        REQUIRE(1 == sut.GetSpectrum(context, spectrum, 2L));
+        REQUIRE("ConfiguredModel" == spectrum.m_info.m_specModelName);
+        REQUIRE(spectrum.m_info.m_average);
+
+        REQUIRE(0 == sut.GetSky(spectrum));
+        REQUIRE("ConfiguredModel" == spectrum.m_info.m_specModelName);
+        REQUIRE(spectrum.m_info.m_average);
+
+        REQUIRE(0 == sut.GetDark(spectrum));
+        REQUIRE("ConfiguredModel" == spectrum.m_info.m_specModelName);
+        REQUIRE(spectrum.m_info.m_average);
+    }
+
+    SECTION("Setting another model replaces the first")
+    {
+        REQUIRE(sut.CheckScanFile(context, TestData::GetMeasuredSpectrumName_2009175M1()));
+        sut.SetSpectrometerModel(configuredModel);
+        sut.SetSpectrometerModel(CSpectrometerDatabase::SpectrometerModel_USB2000Plus());
+
+        REQUIRE(0 == sut.GetSky(spectrum));
+        REQUIRE("USB2000+" == spectrum.m_info.m_specModelName);
+        REQUIRE_FALSE(spectrum.m_info.m_average);
+    }
+}
+
+TEST_CASE("ScanFileHandler - SetSpectrometerModel throws if model is not usable", "[ScanFileHandler]")
+{
+    novac::ConsoleLog log;
+    CScanFileHandler sut(log);
+
+    SECTION("Model which was not found in the database")
+    {
+        const auto model = CSpectrometerDatabase::GetInstance().GetModel("No such model");
+        REQUIRE_THROWS_AS(sut.SetSpectrometerModel(model), std::invalid_argument);
+    }
+
+    SECTION("Unrecognized serial number")
+    {
+        const auto model = CSpectrometerDatabase::GuessModelFromSerial("NOT SET");
+        REQUIRE_THROWS_AS(sut.SetSpectrometerModel(model), std::invalid_argument);
+    }
+
+    SECTION("Maximum intensity not set")
+    {
+        const SpectrometerModel model{ "NoRange", 0.0, true, false };
+        REQUIRE_THROWS_AS(sut.SetSpectrometerModel(model), std::invalid_argument);
+    }
+}
+
 }

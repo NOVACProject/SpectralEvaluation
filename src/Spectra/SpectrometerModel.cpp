@@ -1,7 +1,9 @@
 #include <SpectralEvaluation/Spectra/SpectrometerModel.h>
 #include <SpectralEvaluation/StringUtils.h>
-#include <algorithm>
 #include <SpectralEvaluation/Spectra/SpectrumInfo.h>
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 namespace novac
 {
@@ -17,19 +19,35 @@ SpectrometerModel::PixelRange::PixelRange(int low, int high)
 
 double SpectrometerModel::FullDynamicRangeForSpectrum(const CSpectrumInfo& info) const
 {
-    if (this->averagesSpectra)
+    if (averagesSpectra)
     {
-        return this->maximumIntensityForSingleReadout;
+        return maximumIntensityForSingleReadout;
     }
-    else if (info.m_numSpec > 0)
+
+    return maximumIntensityForSingleReadout * NumberOfReadouts(info);
+}
+
+int SpectrometerModel::NumberOfReadouts(const CSpectrumInfo& info) const
+{
+    if (info.m_numSpec > 0)
     {
-        return this->maximumIntensityForSingleReadout * info.m_numSpec;
+        return static_cast<int>(info.m_numSpec);
     }
-    else
+
+    // Margin which makes sure that a saturated spectrum isn't taken for having one more readout than it has,
+    // when the actual range of the device is marginally larger than the range of the model (e.g. 4096 vs 4095).
+    constexpr double RELATIVE_MARGIN = 0.001;
+
+    const double estimate = std::ceil((1.0 - RELATIVE_MARGIN) * info.m_peakIntensity / maximumIntensityForSingleReadout);
+
+    // The peak intensity isn't finite for .std files without number of readouts.
+    if (!std::isfinite(estimate) || estimate < 1.0)
     {
-        // the number of co-added spectra can sometimes be wrongly set to zero. Handle this case as well...
-        return (long)(this->maximumIntensityForSingleReadout * (info.m_peakIntensity / this->maximumIntensityForSingleReadout));
+        return 1;
     }
+
+    constexpr double MAX_NUMBER_OF_READOUTS = (std::numeric_limits<int>::max)();
+    return static_cast<int>((std::min)(estimate, MAX_NUMBER_OF_READOUTS));
 }
 
 CSpectrometerDatabase::CSpectrometerDatabase()
@@ -119,15 +137,23 @@ SpectrometerModel CSpectrometerDatabase::GuessModelFromSerial(const std::string&
 
 SpectrometerModel CSpectrometerDatabase::GetModel(const std::string& modelname)
 {
+    SpectrometerModel model = unknown;
+    TryGetModel(modelname, model);
+    return model;
+}
+
+bool CSpectrometerDatabase::TryGetModel(const std::string& modelName, SpectrometerModel& model) const
+{
     for (const SpectrometerModel& entry : modelDb)
     {
-        if (EqualsIgnoringCase(modelname, entry.modelName))
+        if (EqualsIgnoringCase(modelName, entry.modelName))
         {
-            return entry;
+            model = entry;
+            return true;
         }
     }
 
-    return unknown;
+    return false;
 }
 
 SpectrometerModel CSpectrometerDatabase::GetModel(int modelIndex)
@@ -193,6 +219,22 @@ double FullDynamicRangeForSpectrum(const CSpectrumInfo& info)
 {
     SpectrometerModel model = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(info.m_device);
     return model.FullDynamicRangeForSpectrum(info);
+}
+
+SpectrometerModel ResolveSpectrometerModel(const CSpectrumInfo& info)
+{
+    SpectrometerModel model;
+
+    // "S2000" is the default model name in CSpectrumInfo, i.e. the model may not have been set.
+    const bool isDefaultName = EqualsIgnoringCase(info.m_specModelName, "S2000");
+    if (isDefaultName || !CSpectrometerDatabase::GetInstance().TryGetModel(info.m_specModelName, model))
+    {
+        model = CSpectrometerDatabase::GuessModelFromSerial(info.m_device);
+    }
+
+    model.averagesSpectra = model.averagesSpectra || info.m_average;
+
+    return model;
 }
 
 }

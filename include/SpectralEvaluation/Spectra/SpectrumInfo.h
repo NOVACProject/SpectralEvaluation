@@ -54,7 +54,9 @@ public:
         For OceanOptics Spectrometers this is the serial number */
     std::string m_device = "";
 
-    /** The name of the spectrometer model which was used to collect this spectrum */
+    /** The name of the spectrometer model which was used to collect this spectrum.
+        The default value is also what spectra read from .pak files get, since these don't contain the model.
+        "S2000" can hence mean that the model isn't known, see ResolveSpectrometerModel. */
     std::string m_specModelName = "S2000";
 
     /** The name of the spectrum */

@@ -26,7 +26,8 @@ public:
         @return true if the file could be parsed successfully, otherwise false. */
     bool ReadEvaluationLog(const std::string& evaluationLogFile);
 
-    /** Writes the contents of the array 'm_scan' to a new evaluation-log file */
+    /** Not implemented, no file is written. The NovacProgram and the NovacPPP have their own implementations.
+        @return false */
     bool WriteEvaluationLog(const std::string fileName);
 
     /** Returns true if the scan number 'scanNo' in the most recently read
@@ -36,6 +37,9 @@ public:
     /** Appends the evaluation result of one spectrum to the given string.
     *   @param info The information about the measured spectrum
     *   @param result The result of the evaluation, can be nullptr
+    *   @param maxIntensity The maximum possible intensity of the spectrum, see SpectrometerModel::FullDynamicRangeForSpectrum.
+    *       The peak and fit intensities are written as saturation ratios if this is larger than zero, otherwise they are written as is.
+    *   @param nSpecies The number of species in the result.
     *   @param destination Will on return be filled with the output line to be written to the evaluation-log. */
     static void FormatEvaluationResult(const novac::CSpectrumInfo* info, const novac::CEvaluationResult* result, double maxIntensity, int nSpecies, std::string& destination);
 
