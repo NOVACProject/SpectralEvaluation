@@ -174,6 +174,11 @@ public:
         return GetTestDataDirectory() + std::string("Temporary_Congfiguration.config");
     }
 
+    static std::string GetTemporaryTextFileName()
+    {
+        return GetTestDataDirectory() + std::string("Temporary_TextFile.txt");
+    }
+
     // endregion
 
     // region Evaluation log file formats

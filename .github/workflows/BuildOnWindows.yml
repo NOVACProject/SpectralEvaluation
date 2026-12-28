@@ -16,11 +16,17 @@ jobs:
     # windows-latest has Visual Studio 2026 (and no Visual Studio 2022).
     runs-on: windows-latest
 
+    strategy:
+      # Always build both platforms, also if the first one fails.
+      fail-fast: false
+      matrix:
+        platform: [ x64, Win32 ]
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v5
     - name: Run CMake to Create Project Files
-      run: cmake -G "Visual Studio 18 2026" -A x64 -B build .
+      run: cmake -G "Visual Studio 18 2026" -A ${{matrix.platform}} -B build .
     - name: Build
       run: cmake --build build --config ${{env.BUILD_CONFIGURATION}} --parallel
     - name: Run Tests

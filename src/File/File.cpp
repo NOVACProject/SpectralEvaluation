@@ -1,3 +1,4 @@
+#include <SpectralEvaluation/Exceptions.h>
 #include <SpectralEvaluation/StringUtils.h>
 #include <SpectralEvaluation/Interpolation.h>
 #include <SpectralEvaluation/File/File.h>
@@ -10,6 +11,7 @@
 #include <SpectralEvaluation/Interpolation.h>
 #include <SpectralEvaluation/VectorUtils.h>
 #include <assert.h>
+#include <cstdint>
 #include <cstring>
 #include <cmath>
 #include <limits>
@@ -41,16 +43,32 @@ bool IsExistingFile(const std::string& fullFileName)
 
 std::string ReadEntireFile(const std::string& filename)
 {
-    std::ifstream configFile{ filename };
+    std::ifstream file{ filename };
+    if (!file)
+    {
+        throw FileIoException("Failed to open file for reading: " + filename);
+    }
 
-    // Get the length of the file
-    configFile.seekg(0, configFile.end);
-    size_t fileLength = configFile.tellg();
-    configFile.seekg(0, configFile.beg);
+    // Get the length of the file. This can be larger than what fits in memory in 32-bit builds.
+    file.seekg(0, std::ios::end);
+    const std::streamoff fileLength = file.tellg();
+    file.seekg(0, std::ios::beg);
 
-    std::string buffer(fileLength, '\0');
+    std::string buffer;
+    if (fileLength < 0 || static_cast<std::uint64_t>(fileLength) > buffer.max_size())
+    {
+        throw FileIoException("Failed to get a valid length of file: " + filename);
+    }
 
-    configFile.read(&buffer[0], fileLength);
+    buffer.resize(static_cast<size_t>(fileLength));
+    file.read(&buffer[0], static_cast<std::streamsize>(fileLength));
+    if (file.bad())
+    {
+        throw FileIoException("Failed to read contents of file: " + filename);
+    }
+
+    // The number of characters read is smaller than the length of the file if line endings have been converted (Windows).
+    buffer.resize(static_cast<size_t>(file.gcount()));
 
     return buffer;
 }

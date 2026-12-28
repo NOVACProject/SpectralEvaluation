@@ -1,7 +1,10 @@
 #include <SpectralEvaluation/File/File.h>
 #include <SpectralEvaluation/Evaluation/CrossSectionData.h>
+#include <SpectralEvaluation/Exceptions.h>
 #include "catch.hpp"
 #include "TestData.h"
+#include <cstdio>
+#include <fstream>
 
 namespace novac
 {
@@ -35,4 +38,44 @@ namespace novac
     REQUIRE(result.m_crossSection.front() == Approx(6.94286262e-19));
     REQUIRE(result.m_crossSection.back() == Approx(0.0));
 }    */
+
+TEST_CASE("ReadEntireFile - returns contents of file", "[ReadEntireFile][IntegrationTest][File]")
+{
+    // Arrange
+    const std::string fileName = TestData::GetTemporaryTextFileName();
+
+    SECTION("Text with several lines, without padding after the last line")
+    {
+        // The file is written in text mode, i.e. the line endings take up two bytes each on Windows.
+        const std::string expected = "first line\nsecond line\nthird line\n";
+        std::ofstream{ fileName } << expected;
+
+        // Act
+        const std::string result = ReadEntireFile(fileName);
+
+        // Assert
+        REQUIRE(expected.size() == result.size());
+        REQUIRE(expected == result);
+    }
+
+    SECTION("Empty file")
+    {
+        std::ofstream{ fileName };
+
+        // Act
+        const std::string result = ReadEntireFile(fileName);
+
+        // Assert
+        REQUIRE(result.empty());
+    }
+
+    std::remove(fileName.c_str());
+}
+
+TEST_CASE("ReadEntireFile - throws FileIoException if file cannot be opened", "[ReadEntireFile][IntegrationTest][File]")
+{
+    const std::string fileName = TestData::GetTestDataDirectory() + "NoSuchFile.txt";
+
+    REQUIRE_THROWS_AS(ReadEntireFile(fileName), FileIoException);
+}
 }
