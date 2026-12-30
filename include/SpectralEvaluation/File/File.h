@@ -16,8 +16,11 @@ class InstrumentCalibration;
     by attempting to open the file for reading. */
 bool IsExistingFile(const std::string& fullFileName);
 
-/** Reads the entire contents of the provided file into a string.
-    No validation is done to make sure that the file isn't too large. */
+/// Reads the entire contents of the provided text file into a string.
+/// The entire file is kept in memory, use this for small files only.
+/// @param filename The full path to the file to read.
+/// @return The contents of the file, with line endings converted by the platform's text mode.
+/// @throws FileIoException if the file cannot be opened or read, or if it is too large to fit in a string.
 std::string ReadEntireFile(const std::string& filename);
 
 /** Reads cross section data from the provded file.
