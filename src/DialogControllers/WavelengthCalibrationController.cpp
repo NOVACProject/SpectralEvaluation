@@ -69,9 +69,7 @@ WavelengthCalibrationController::~WavelengthCalibrationController()
     m_resultingCalibration.release();
 }
 
-/// <summary>
-/// Reads and parses m_initialLineShapeFile and saves the result to the provided settings
-/// </summary>
+/// Reads and parses the provided instrument line shape file and saves the result to the provided calibration.
 void ReadInstrumentLineShape(const std::string& initialLineShapeFile, novac::InstrumentCalibration& calibration)
 {
     novac::CCrossSectionData measuredInstrumentLineShape;
@@ -142,7 +140,8 @@ void WavelengthCalibrationController::RunCalibration()
     m_initialCalibration = std::make_unique<novac::InstrumentCalibration>();
     if (EqualsIgnoringCase(novac::GetFileExtension(m_initialCalibrationFile), ".std"))
     {
-        // This is a file which may contain either just the wavelength calibration _or_ both a wavelength calibration and an instrument line shape.
+        // This is a file which may contain either just the wavelength calibration _or_ both
+        // a wavelength calibration and an instrument line shape.
         if (!novac::ReadInstrumentCalibration(m_initialCalibrationFile, *m_initialCalibration))
         {
             throw std::invalid_argument("Failed to read the instrument calibration file");
@@ -317,7 +316,7 @@ std::unique_ptr<novac::InstrumentCalibration> WavelengthCalibrationController::G
     }
     else
     {
-        // Create an instrument calibration, taking the instrument line shape from the initial setup 
+        // Create an instrument calibration, taking the instrument line shape from the initial setup
         //  and the pixel-to-wavelength mapping from the calibration result
         output = std::make_unique<novac::InstrumentCalibration>();
 
@@ -371,7 +370,7 @@ void WavelengthCalibrationController::SaveResultAsSlf(const std::string& filenam
     novac::SaveCrossSectionFile(filename, instrumentLineShape);
 }
 
-double WavelengthCalibrationController::GetSpectrometerMaxIntensityForSingleReadout(const novac::CSpectrum& spectrum, const novac::SpectrometerModel& model) const
+double WavelengthCalibrationController::GetSpectrometerMaxIntensityForSingleReadout(const novac::CSpectrum& spectrum, const novac::SpectrometerModel& spectrometerModel) const
 {
     if (m_spectrometerMaximumIntensityForSingleReadout > 0.0)
     {
@@ -380,13 +379,13 @@ double WavelengthCalibrationController::GetSpectrometerMaxIntensityForSingleRead
     }
 
     // If the device is unknown, then the dynamic range is also unknown.
-    if (model.modelName == "UNKNOWN")
+    if (spectrometerModel.modelName == "UNKNOWN")
     {
         return std::numeric_limits<double>::quiet_NaN();
     }
 
     // Derive the dynamic range from the spectrometer model.
-    const double maximumIntensityForSingleReadout = model.FullDynamicRangeForSpectrum(spectrum.m_info);
+    const double maximumIntensityForSingleReadout = spectrometerModel.FullDynamicRangeForSpectrum(spectrum.m_info);
     return novac::GetMaximumSaturationRatioOfSpectrum(spectrum, maximumIntensityForSingleReadout);
 }
 

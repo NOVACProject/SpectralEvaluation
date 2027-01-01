@@ -178,7 +178,7 @@ void PlumeSpectrumSelector::ExtractEvaluationData(
     const CSpectrum& darkSpectrum,
     const BasicScanEvaluationResult& originalScanResult,
     const Configuration::RatioEvaluationSettings& settings,
-    const SpectrometerModel& spectrometermodel,
+    const SpectrometerModel& spectrometerModel,
     std::vector< InitialEvaluationData>& evaluationData,
     std::vector<std::pair<int, std::string>>& rejectedIndices) const
 {
@@ -202,7 +202,7 @@ void PlumeSpectrumSelector::ExtractEvaluationData(
         CSpectrum spectrum;
         if (0 == originalScanFile.GetSpectrum(context, (int)ii, spectrum))
         {
-            GetIntensityOfSpectrum(spectrum, darkSpectrum, spectrometermodel, data.peakSaturation, data.peakSaturationAfterDarkCorrection);
+            GetIntensityOfSpectrum(spectrum, darkSpectrum, spectrometerModel, data.peakSaturation, data.peakSaturationAfterDarkCorrection);
         }
 
         // Already now, remove spectra which do not fulfill the intensity criteria
@@ -232,7 +232,7 @@ bool PlumeSpectrumSelector::SelectSpectra(
     referenceSpectra.clear();
     inPlumeSpectra.clear();
 
-    // Find a proprosal for the in-plume region.
+    // Find a proposal for the in-plume region.
     inPlumeSpectra = FindSpectraInPlume(evaluationData, properties, settings);
     std::sort(begin(inPlumeSpectra), end(inPlumeSpectra));
 
@@ -252,7 +252,7 @@ bool PlumeSpectrumSelector::SelectSpectra(
         minInPlumeColumn = std::min(minInPlumeColumn, ColumnAtScanIndex(evaluationData, scanIdx));
     }
 
-    // Find the reference spectra as the spectra with lowest column value (ignore the sky and the dark spectra here..) 
+    // Find the reference spectra as the spectra with lowest column value (ignore the sky and the dark spectra here..)
     referenceSpectra = FindSpectraOutOfPlume(evaluationData, settings, inPlumeSpectra, minInPlumeColumn);
     std::sort(begin(referenceSpectra), end(referenceSpectra));
 
@@ -386,7 +386,8 @@ std::vector<int> PlumeSpectrumSelector::FindSpectraOutOfPlume(
 {
     std::vector<int> indices;
 
-    // First list all good spectra, which are not already selected to be in the plume, and then list these in order of increasing column.
+    // First list all good spectra, which are not already selected to be in the plume,
+    // and then list these in order of increasing column.
     std::vector<std::pair<int, double>> spectrumColumnVsIndex;
     for (const auto& data : evaluationData)
     {
@@ -395,7 +396,8 @@ std::vector<int> PlumeSpectrumSelector::FindSpectraOutOfPlume(
             continue;
         }
 
-        // Only include spectra with an evaluation column smaller than the smallest in-plume column (in order to have contrast between in-plume and out-of-plume)
+        // Only include spectra with an evaluation column smaller than the smallest in-plume column
+        // (in order to have contrast between in-plume and out-of-plume)
         if (data.offsetCorrectedColumn + settings.minimumInPlumeColumnDifference < minimumColumnInPlume)
         {
             spectrumColumnVsIndex.push_back(std::pair<int, double>(data.indexInScan, data.offsetCorrectedColumn));

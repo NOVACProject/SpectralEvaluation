@@ -225,7 +225,6 @@ int CSpectrum::Div(const double value)
     return PixelwiseOperation(value, &CSpectrum::Divide);
 }
 
-// performes the supplied operation on all pixels in the two spectra
 int CSpectrum::PixelwiseOperation(const CSpectrum& spec, double f(double, double))
 {
     if (spec.m_length != m_length)
@@ -240,7 +239,7 @@ int CSpectrum::PixelwiseOperation(const CSpectrum& spec, double f(double, double
 
     return 0;
 }
-//  Performs the supplied function to every pixel in the current spectrum with the supplied constant 
+
 int CSpectrum::PixelwiseOperation(const double value, double f(double, double))
 {
     for (long i = 0; i < m_length; ++i)
@@ -374,12 +373,12 @@ int	CSpectrum::Split(CSpectrum* spec[MAX_CHANNEL_NUM]) const
     }
 
     // Which spectrum to start with, the master or the slave channel
-    //	This depends on the start-channel if a partial spectrum has been
-    //	read out. By default, the odd data-points belong to the master
-    //	channel and the even to the 1:st slave channel. This since the first
-    //	data-point in the spectrum always is 0, and then follows a data-point
-    //	from the master, one from the slave, one from the master etc....
-    // TODO!!! Test this with the tripple spectormeter
+    // This depends on the start-channel if a partial spectrum has been
+    // read out. By default, the odd data-points belong to the master
+    // channel and the even to the 1:st slave channel. This since the first
+    // data-point in the spectrum always is 0, and then follows a data-point
+    // from the master, one from the slave, one from the master etc....
+    // TODO: Test this with the triple spectrometer
 
     int specIndex = m_info.m_startChannel % NSpectra;
 
@@ -426,12 +425,11 @@ int CSpectrum::GetInterlaceSteps(int channel, int& interlaceSteps)
     return (channel % 16); // the remainder tells the channel number
 }
 
-/** Interpolate the spectrum originating from the channel number 'channel' */
 bool CSpectrum::InterpolateSpectrum()
 {
     double	data[MAX_SPECTRUM_LENGTH];
     memset(data, 0, MAX_SPECTRUM_LENGTH * sizeof(double));
-    int step = 2, start = 0;	// start is the first data-point we know in the spectrum
+    int step = 2, start = 0; // start is the first data-point we know in the spectrum
 
     // If this is not an partial spectrum, then return false
     if (m_info.m_channel < MAX_CHANNEL_NUM)
@@ -479,12 +477,11 @@ bool CSpectrum::InterpolateSpectrum()
     return true;
 }
 
-/** Interpolate the spectrum originating from the channel number 'channel' */
 bool CSpectrum::InterpolateSpectrum(CSpectrum& spec) const
 {
     double	data[MAX_SPECTRUM_LENGTH];
     memset(data, 0, MAX_SPECTRUM_LENGTH * sizeof(double));
-    int step = 2, start = 0;	// start is the first data-point we know in the spectrum
+    int step = 2, start = 0; // start is the first data-point we know in the spectrum
 
     // If this is not an partial spectrum, then return false
     if (m_info.m_channel < MAX_CHANNEL_NUM)
@@ -547,10 +544,10 @@ double GetMaximumSaturationRatioOfSpectrum(
 
 double GetMaximumSaturationRatioOfSpectrum(
     const CSpectrum& spectrum,
-    const SpectrometerModel& model,
+    const SpectrometerModel& spectrometerModel,
     int fromPixel, int toPixel)
 {
-    const double maximumIntensity = model.FullDynamicRangeForSpectrum(spectrum.m_info);
+    const double maximumIntensity = spectrometerModel.FullDynamicRangeForSpectrum(spectrum.m_info);
     return GetMaximumSaturationRatioOfSpectrum(spectrum, maximumIntensity, fromPixel, toPixel);
 }
 

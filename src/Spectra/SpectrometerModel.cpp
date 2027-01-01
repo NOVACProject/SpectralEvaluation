@@ -142,13 +142,13 @@ SpectrometerModel CSpectrometerDatabase::GetModel(const std::string& modelname)
     return model;
 }
 
-bool CSpectrometerDatabase::TryGetModel(const std::string& modelName, SpectrometerModel& model) const
+bool CSpectrometerDatabase::TryGetModel(const std::string& modelName, SpectrometerModel& spectrometerModel) const
 {
     for (const SpectrometerModel& entry : modelDb)
     {
         if (EqualsIgnoringCase(modelName, entry.modelName))
         {
-            model = entry;
+            spectrometerModel = entry;
             return true;
         }
     }

@@ -35,7 +35,7 @@ struct SpectrometerModel
     {
     }
 
-    // Adds a not-custom spectrometer model (for internal use)
+    /// Creates a not-custom spectrometer model (for internal use)
     SpectrometerModel(const std::string& name, double maxIntensity, int pixelsOnDetector = 2048, bool averages = false)
         :modelName(name), maximumIntensityForSingleReadout(maxIntensity), numberOfPixels(pixelsOnDetector), numberOfChannels(1), isCustom(false), averagesSpectra(averages)
     {
@@ -46,30 +46,32 @@ struct SpectrometerModel
     {
     }
 
-    // The given name for this spectrometer model. Name comparisons are not case sensitive.
+    /// The given name for this spectrometer model. Name comparisons are not case sensitive.
     std::string modelName = "S2000";
 
-    // The maximum intensity of a single readout of this device, defines the dynamic range of the ADC.
-    // NB: To get the maximum intensity of a particular spectrum call FullDynamicRangeForSpectrum
+    /// The maximum intensity of a single readout of this device, defines the dynamic range of the ADC.
+    /// NB: To get the maximum intensity of a particular spectrum call FullDynamicRangeForSpectrum
     double maximumIntensityForSingleReadout = 4095;
 
-    // The number of pixels on the detector.
+    /// The number of pixels on the detector.
     int numberOfPixels = 2048;
 
-    // The number of optically covered pixels, used to determine an electronic offset.
+    /// The number of optically covered pixels, used to determine an electronic offset.
     PixelRange coveredPixels = PixelRange(20, 200);
 
-    // The (maximum) number of channels.
+    /// The (maximum) number of channels.
     int numberOfChannels = 1;
 
-    // Set to true for user defined models, used to separate built-in models from user defined ones.
+    /// Set to true for user defined models, used to separate built-in models from user defined ones.
     bool isCustom = true;
 
-    // @return true if this model is not well defined.
+    /// Returns true if this model is not well defined.
     bool IsUnknown() const { return modelName.size() == 0 || modelName == "UNKNOWN"; }
 
-    /** For models where averagesSpectra is true, the maximum intensity of any spectrum equals the maximumIntensityForSingleReadout.
-        For models where averagesSpectra is false, the maximum intensity of any spectrum equals maximumIntensityForSingleReadout * number of spectra */
+    /// For models where averagesSpectra is true, the maximum intensity of any spectrum equals the
+    /// maximumIntensityForSingleReadout.
+    /// For models where averagesSpectra is false, the maximum intensity of any spectrum equals
+    /// maximumIntensityForSingleReadout * number of readouts
     bool averagesSpectra = false;
 
     /// Calculates the maximum possible intensity of the given spectrum,
@@ -97,39 +99,44 @@ public:
         return singletonInstance;
     }
 
-    /** @return The properties of the provided spectrometer model.
-        The model name comparison is not case sensitive.
-        If the model cannot be found, then an 'unknown spectrometer' is returned.
-        This has the range of a 12-bit device (4095), use TryGetModel to detect that the model is missing. */
+    /// Retrieves a spectrometer model by name.
+    /// @param modelName The name of the model, the comparison is not case sensitive.
+    /// @return The properties of the spectrometer. If the model cannot be found, then an 'unknown spectrometer' is
+    ///     returned. This has the range of a 12-bit device (4095), use TryGetModel to detect that the model is missing.
     SpectrometerModel GetModel(const std::string& modelName);
 
     /// Retrieves a spectrometer model by name and tells if the model exists in this database.
     /// @param modelName The name of the model, the comparison is not case sensitive.
-    /// @param model Will be set to the properties of the model if it is found, otherwise this is not changed.
+    /// @param spectrometerModel Will be set to the properties of the model if it is found, otherwise this is not
+    ///     changed.
     /// @return true if the model was found.
-    bool TryGetModel(const std::string& modelName, SpectrometerModel& model) const;
+    bool TryGetModel(const std::string& modelName, SpectrometerModel& spectrometerModel) const;
 
-    /** @return The properties of the spectrometer with the provided index into this database.
-    If the model cannot be found, then an 'unknown spectrometer' is returned. */
+    /// Retrieves a spectrometer model by index.
+    /// @param modelIndex The zero-based index into the list returned by 'ListModels()'.
+    /// @return The properties of the spectrometer. If the model cannot be found, then an 'unknown spectrometer' is
+    ///     returned.
     SpectrometerModel GetModel(int modelIndex);
 
-    /** Attempts to guess the spectrometer model from a provided serialnumber. */
+    /// Attempts to guess the spectrometer model from a provided serialnumber.
     static SpectrometerModel GuessModelFromSerial(const std::string& deviceSerialNumber);
 
-    /** @return The index of the provided spectrometer model in the list returned by 'ListModels()'.
-        The model name comparison is not case sensitive.
-        @return -1 if the model cannot be found. */
+    /// Finds the index of a spectrometer model in the list returned by 'ListModels()'.
+    /// @param modelName The name of the model, the comparison is not case sensitive.
+    /// @return The index, or -1 if the model cannot be found.
     int GetModelIndex(const std::string& modelName);
 
-    /** @return a list of all configured spectrometer models */
+    /// Lists the names of all configured spectrometer models.
     std::vector<std::string> ListModels() const;
 
-    /** @return true if a model with the given name exists in the database.
-        The model name comparison is not case sensitive. */
+    /// Checks if a spectrometer model exists in this database.
+    /// @param modelName The name of the model, the comparison is not case sensitive.
+    /// @return true if a model with the given name exists.
     bool Exists(const std::string& modelName) const;
 
-    /** Adds a new model to this database.
-        @return true if successful */
+    /// Adds a new model to this database.
+    /// @param newModel The model to add.
+    /// @return true if successful, false if there already is a model with the same name.
     bool AddModel(const SpectrometerModel& newModel);
 
     static SpectrometerModel SpectrometerModel_Unknown() { return SpectrometerModel{ "UNKNOWN", 4095, false, false }; }
@@ -151,13 +158,15 @@ private:
     const SpectrometerModel unknown = SpectrometerModel{ "", 4095, false, false };
 };
 
-/// ----------- Free Functions, useful for spectrometer related questions ----------- 
+// ---- Free functions, useful for spectrometer related questions ----
 
-/** Calculates the maximum intensity necessary to display a spectrum with the
-    provided collection properties, based on the number of spectra measured and
-    the spectrometer model.
-    NB: The model is guessed from the serial number only, the model name in the info is ignored.
-    If the model is known, then use SpectrometerModel::FullDynamicRangeForSpectrum instead. */
+/// Calculates the maximum intensity necessary to display a spectrum with the
+/// provided collection properties, based on the number of spectra measured and
+/// the spectrometer model.
+/// NB: The model is guessed from the serial number only, the model name in the info is ignored.
+/// If the model is known, then use SpectrometerModel::FullDynamicRangeForSpectrum instead.
+/// @param info The information on the spectrum.
+/// @return The maximum possible intensity.
 double FullDynamicRangeForSpectrum(const CSpectrumInfo& info);
 
 /// Finds the best available spectrometer model for a spectrum, using only the information in the spectrum itself.

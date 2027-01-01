@@ -75,13 +75,13 @@ size_t CEvaluationResult::InsertSpecie(const std::string& name)
 }
 
 // TODO: this should be in a separate class.
-bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const SpectrometerModel* spectrometer, float chi2Limit, float upperLimit, float lowerLimit)
+bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const SpectrometerModel* spectrometerModel, float chi2Limit, float upperLimit, float lowerLimit)
 {
     // assume that this is an ok evaluation
     m_evaluationStatus &= ~MARK_BAD_EVALUATION;
 
-    const SpectrometerModel model = (spectrometer != nullptr) ?
-        *spectrometer :
+    const SpectrometerModel model = (spectrometerModel != nullptr) ?
+        *spectrometerModel :
         CSpectrometerDatabase::GetInstance().GetModel(info.m_specModelName);
 
     // The maximum possible intensity of this spectrum
@@ -107,7 +107,7 @@ bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const Spec
             m_evaluationStatus |= MARK_BAD_EVALUATION;
     }
 
-    // first check the intensity of the spectrum in the fit region
+    // then check that the spectrum isn't too dark in the fit region
     if (lowerLimit > -1)
     {
         if (fitSaturation < lowerLimit)

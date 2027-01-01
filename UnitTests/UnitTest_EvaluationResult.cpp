@@ -7,7 +7,7 @@
 
 using namespace novac;
 
-// region Private helper methods
+// ---- Helper methods ----
 
 void CreateEvaluationResult(CEvaluationResult& result)
 {
@@ -46,8 +46,6 @@ DoasResult::ReferenceFitResult CreateReferenceFitResult(double multiplier)
 
     return result;
 }
-
-// endregion Private helper methods
 
 TEST_CASE("CEvaluationResult - Copy constructor, copies relevant parameters", "[CEvaluationResult]")
 {
@@ -160,7 +158,7 @@ TEST_CASE("CEvaluationResult - Copy constructor from DoasResult, copies relevant
 TEST_CASE("CEvaluationResult - CheckGoodnessOfFit marks saturated and dark spectra as bad", "[CEvaluationResult][CheckGoodnessOfFit]")
 {
     // Arrange
-    const SpectrometerModel spectrometer{ "Test16Bit", 65535, false, false };
+    const SpectrometerModel spectrometerModel{ "Test16Bit", 65535, false, false };
     CEvaluationResult sut;
     sut.m_chiSquare = 0.01;
     CSpectrumInfo info;
@@ -168,40 +166,44 @@ TEST_CASE("CEvaluationResult - CheckGoodnessOfFit marks saturated and dark spect
 
     SECTION("Co-added spectrum, saturation is relative to the sum of all readouts")
     {
+        // Act & Assert
         info.m_fitIntensity = 0.5F * 65535.0F * 10;
-        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
         REQUIRE(sut.IsOK());
 
         info.m_fitIntensity = 0.995F * 65535.0F * 10;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
         REQUIRE(sut.IsBad());
 
         info.m_fitIntensity = 0.01F * 65535.0F * 10;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Averaged spectrum, saturation is relative to one readout")
     {
+        // Act & Assert
         info.m_average = true;
 
         info.m_fitIntensity = 0.5F * 65535.0F;
-        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
 
         info.m_fitIntensity = 0.995F * 65535.0F;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Fit intensity of at most one is already a saturation ratio")
     {
+        // Act & Assert
         info.m_fitIntensity = 0.5F;
-        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
 
         info.m_fitIntensity = 0.995F;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Without spectrometer, uses the model name of the spectrum")
     {
+        // Act & Assert
         info.m_specModelName = "USB2000+";
 
         info.m_fitIntensity = 0.5F * 65535.0F * 10;
@@ -215,7 +217,7 @@ TEST_CASE("CEvaluationResult - CheckGoodnessOfFit marks saturated and dark spect
 TEST_CASE("CEvaluationResult - CheckGoodnessOfFit handles spectra without number of readouts", "[CEvaluationResult][CheckGoodnessOfFit]")
 {
     // Arrange
-    const SpectrometerModel spectrometer{ "Test16Bit", 65535, false, false };
+    const SpectrometerModel spectrometerModel{ "Test16Bit", 65535, false, false };
     CEvaluationResult sut;
     sut.m_chiSquare = 0.01;
     CSpectrumInfo info;
@@ -224,29 +226,41 @@ TEST_CASE("CEvaluationResult - CheckGoodnessOfFit handles spectra without number
 
     SECTION("Peak intensity below range of one readout, good spectrum")
     {
+        // Arrange
         info.m_peakIntensity = 0.6F * 65535.0F;
         info.m_fitIntensity = 0.5F * 65535.0F;
-        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometer));
+
+        // Act & Assert
+        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Peak intensity below range of one readout, too dark spectrum")
     {
+        // Arrange
         info.m_peakIntensity = 0.6F * 65535.0F;
         info.m_fitIntensity = 0.01F * 65535.0F;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+
+        // Act & Assert
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Peak intensity requires two readouts, good spectrum")
     {
+        // Arrange
         info.m_peakIntensity = 1.5F * 65535.0F;
         info.m_fitIntensity = 1.4F * 65535.0F;
-        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometer));
+
+        // Act & Assert
+        REQUIRE_FALSE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 
     SECTION("Saturated spectrum")
     {
+        // Arrange
         info.m_peakIntensity = 2.0F * 65535.0F;
         info.m_fitIntensity = 2.0F * 65535.0F;
-        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometer));
+
+        // Act & Assert
+        REQUIRE(sut.CheckGoodnessOfFit(info, &spectrometerModel));
     }
 }

@@ -17,27 +17,27 @@ CScanFileHandler::CScanFileHandler(ILogger& log)
 {
 }
 
-void CScanFileHandler::SetSpectrometerModel(const SpectrometerModel& model)
+void CScanFileHandler::SetSpectrometerModel(const SpectrometerModel& spectrometerModel)
 {
-    if (model.IsUnknown())
+    if (spectrometerModel.IsUnknown())
     {
         throw std::invalid_argument("Cannot use an unknown spectrometer model for reading a scan file.");
     }
-    if (!(model.maximumIntensityForSingleReadout > 0.0))
+    if (!(spectrometerModel.maximumIntensityForSingleReadout > 0.0))
     {
-        throw std::invalid_argument("The maximum intensity of the spectrometer model '" + model.modelName + "' must be larger than zero.");
+        throw std::invalid_argument("The maximum intensity of the spectrometer model '" + spectrometerModel.modelName + "' must be larger than zero.");
     }
 
-    m_spectrometerModel.Set(model);
+    m_spectrometerModel.Set(spectrometerModel);
 }
 
 void CScanFileHandler::ApplySpectrometerModel(CSpectrum& spec) const
 {
     if (m_spectrometerModel.HasValue())
     {
-        const SpectrometerModel model = m_spectrometerModel.Value();
-        spec.m_info.m_average = model.averagesSpectra;
-        spec.m_info.m_specModelName = model.modelName;
+        const SpectrometerModel spectrometerModel = m_spectrometerModel.Value();
+        spec.m_info.m_average = spectrometerModel.averagesSpectra;
+        spec.m_info.m_specModelName = spectrometerModel.modelName;
     }
 }
 
@@ -92,7 +92,7 @@ bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::strin
         m_spectrumBuffer.clear();
     }
 
-    // --------------- read the sky spectrum ----------------------
+    // ---- Read the sky spectrum ----
     int indexOfSkySpectrum = 0;
     if (indices[0] != -1)
     {
@@ -129,7 +129,7 @@ bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::strin
         return false;
     }
 
-    // --------------- read the dark spectrum ----------------------
+    // ---- Read the dark spectrum ----
     int indexOfDarkSpectrum = 0;
     if (indices[2] != -1)
     {
@@ -139,8 +139,8 @@ bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::strin
     else if (indices[3] == -1 && indices[4] == -1)
     {
         // If there's no spectrum called 'dark' and no spectrum called 'dark_cur'
-        //	and also no spectrum called 'offset', then we assume that something is wrong
-        //	in the names and use the second spectrum in the scan as dark
+        // and also no spectrum called 'offset', then we assume that something is wrong
+        // in the names and use the second spectrum in the scan as dark
         indexOfDarkSpectrum = 1;
     }
 
@@ -163,7 +163,7 @@ bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::strin
         return false;
     }
 
-    // --------------- read the offset spectrum (if any) ----------------------
+    // ---- Read the offset spectrum (if any) ----
     if (indices[3] != -1)
     {
         std::unique_ptr<CSpectrum> spectrum = std::make_unique<CSpectrum>();
@@ -177,7 +177,7 @@ bool CScanFileHandler::CheckScanFile(novac::LogContext context, const std::strin
         this->m_offset = std::move(spectrum);
     }
 
-    // --------------- read the dark-current spectrum (if any) ----------------------
+    // ---- Read the dark-current spectrum (if any) ----
     if (indices[4] != -1)
     {
         std::unique_ptr<CSpectrum> spectrum = std::make_unique<CSpectrum>();
@@ -276,10 +276,10 @@ int CScanFileHandler::GetNextSpectrum(novac::LogContext context, CSpectrum& spec
     else
     {
         // Extract the spectrometer-model from the serial-number of the spectrometer
-        SpectrometerModel spectrometer = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spec.m_info.m_device);
+        SpectrometerModel spectrometerModel = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spec.m_info.m_device);
 
-        spec.m_info.m_average = spectrometer.averagesSpectra;
-        spec.m_info.m_specModelName = spectrometer.modelName;
+        spec.m_info.m_average = spectrometerModel.averagesSpectra;
+        spec.m_info.m_specModelName = spectrometerModel.modelName;
     }
 
     return 1;
