@@ -185,21 +185,6 @@ bool ScanEvaluationBase::GetSkySpectrumFromFile(const std::string& filename, CSp
     return false;
 }
 
-double GetSpectrumMaximumIntensity(const CSpectrum& spectrum)
-{
-    if (EqualsIgnoringCase(spectrum.m_info.m_specModelName, "S2000"))
-    {
-        // Default spectrometer model. May or may not be correct
-        const auto& model = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(spectrum.m_info.m_device);
-        return model.maximumIntensityForSingleReadout;
-    }
-    else
-    {
-        // The model is not the default, assume this is correct.
-        return CSpectrometerDatabase::GetInstance().GetModel(spectrum.m_info.m_specModelName).maximumIntensityForSingleReadout;
-    }
-}
-
 int ScanEvaluationBase::GetIndexOfSpectrumWithBestIntensity(novac::LogContext context, const CFitWindow& fitWindow, const novac::SpectrometerModel& spectrometerModel, CScanFileHandler& scan)
 {
     const int INDEX_OF_SKYSPECTRUM = -1;
@@ -207,8 +192,8 @@ int ScanEvaluationBase::GetIndexOfSpectrumWithBestIntensity(novac::LogContext co
     CSpectrum sky;
 
     // Find the spectrum for which we should determine shift & squeeze
-    //      This spectrum should have high enough intensity in the fit-region
-    //      without being saturated.
+    // This spectrum should have high enough intensity in the fit-region
+    // without being saturated.
     int indexOfMostSuitableSpectrum = NO_SPECTRUM_INDEX;
     scan.GetSky(sky);
     double bestSaturation = -1.0;
@@ -266,8 +251,8 @@ CEvaluationBase* ScanEvaluationBase::FindOptimumShiftAndSqueezeFromFraunhoferRef
     const int NO_SPECTRUM_INDEX = -2;
 
     // 1. Find the spectrum for which we should determine shift & squeeze
-    //      This spectrum should have high enough intensity in the fit-region
-    //      without being saturated.
+    // This spectrum should have high enough intensity in the fit-region
+    // without being saturated.
     const int indexOfMostSuitableSpectrum = GetIndexOfSpectrumWithBestIntensity(context, fitWindow, spectrometerModel, scan);
 
     // 2. Get the spectrum we should evaluate...
@@ -295,7 +280,8 @@ CEvaluationBase* ScanEvaluationBase::FindOptimumShiftAndSqueezeFromFraunhoferRef
         spectrum.Div(spectrum.NumSpectra());
     }
 
-    // verification here, the measured spectrum should now have an intensity range which matches the range of the spectrometer model.
+    // verification here, the measured spectrum should now have an intensity range which matches
+    // the range of the spectrometer model.
     if (spectrum.MaxValue(0, spectrum.m_length) > spectrometerModel.maximumIntensityForSingleReadout + 1)
     {
         std::stringstream msg;

@@ -75,50 +75,25 @@ size_t CEvaluationResult::InsertSpecie(const std::string& name)
 }
 
 // TODO: this should be in a separate class.
-bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const SpectrometerModel* spectrometer, float chi2Limit, float upperLimit, float lowerLimit)
+bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const SpectrometerModel* spectrometerModel, float chi2Limit, float upperLimit, float lowerLimit)
 {
     // assume that this is an ok evaluation
     m_evaluationStatus &= ~MARK_BAD_EVALUATION;
 
-    // The maximum intensity for one spectrum (# bits in the ADC)
-    const double maxInt = (spectrometer != nullptr) ? (spectrometer->maximumIntensityForSingleReadout) : CSpectrometerDatabase::GetInstance().GetModel(info.m_specModelName).maximumIntensityForSingleReadout;
+    const SpectrometerModel model = (spectrometerModel != nullptr) ?
+        *spectrometerModel :
+        CSpectrometerDatabase::GetInstance().GetModel(info.m_specModelName);
 
-    // The maximum saturation-level in the fit-region
-    double fitSaturation = 0.0;
-    if (info.m_fitIntensity <= 1.0)
-    {
-        fitSaturation = info.m_fitIntensity;
-    }
-    else if (info.m_average)
-    {
-        fitSaturation = info.m_fitIntensity / maxInt;
-    }
-    else
-    {
-        if (info.m_numSpec > 0)
-            fitSaturation = info.m_fitIntensity / (maxInt * info.m_numSpec);
-        else
-        {
-            int numSpec = (int)floor(info.m_peakIntensity / maxInt); // a guess for the number of co-adds
-            fitSaturation = info.m_fitIntensity / (maxInt * numSpec);
-        }
-    }
+    // The maximum possible intensity of this spectrum
+    const double fullDynamicRange = info.m_average ?
+        model.maximumIntensityForSingleReadout :
+        model.maximumIntensityForSingleReadout * model.NumberOfReadouts(info);
+
+    // The maximum saturation-level in the fit-region. Values of at most one are already a saturation ratio.
+    const double fitSaturation = (info.m_fitIntensity <= 1.0) ? info.m_fitIntensity : info.m_fitIntensity / fullDynamicRange;
 
     // The offset of the spectrum
-    double offset = 0.0;
-    if (info.m_average)
-    {
-        offset = info.m_offset / maxInt;
-    }
-    else if (info.m_numSpec > 0)
-    {
-        offset = info.m_offset / (maxInt * info.m_numSpec);
-    }
-    else
-    {
-        int numSpec = (int)floor(info.m_peakIntensity / maxInt); // a guess for the number of co-adds
-        offset = info.m_offset / (maxInt * numSpec);
-    }
+    const double offset = info.m_offset / fullDynamicRange;
 
     // first check the intensity of the spectrum in the fit region
     if (upperLimit > -1)
@@ -132,7 +107,7 @@ bool CEvaluationResult::CheckGoodnessOfFit(const CSpectrumInfo& info, const Spec
             m_evaluationStatus |= MARK_BAD_EVALUATION;
     }
 
-    // first check the intensity of the spectrum in the fit region
+    // then check that the spectrum isn't too dark in the fit region
     if (lowerLimit > -1)
     {
         if (fitSaturation < lowerLimit)

@@ -55,6 +55,7 @@ add_executable(SpectralEvaluationTests
     ${CMAKE_CURRENT_LIST_DIR}/UnitTest_VectorUtils.cpp
     ${CMAKE_CURRENT_LIST_DIR}/UnitTest_WavelengthCalibration.cpp
     ${CMAKE_CURRENT_LIST_DIR}/UnitTest_XmlUtils.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/UnitTests_SpectrumSaturation.cpp
 )
 
 target_include_directories(SpectralEvaluationTests PRIVATE ${SPECTRALEVAUATION_INCLUDE_DIRS})

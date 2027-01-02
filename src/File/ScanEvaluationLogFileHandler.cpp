@@ -372,11 +372,11 @@ bool CScanEvaluationLogFileHandler::ReadEvaluationLog(const std::string& evaluat
                 continue;
             }
 
-            // find the next start of a scan 
+            // find the next start of a scan
             if (nullptr != strstr(szLine, expTimeStr))
             {
                 // check so that there was some information in the last scan read
-                //	if not the re-use the memory space
+                // if not then re-use the memory space
                 if ((measNr > 0) || (measNr == 0 && m_scanNum < 0))
                 {
 
@@ -407,8 +407,8 @@ bool CScanEvaluationLogFileHandler::ReadEvaluationLog(const std::string& evaluat
                 }
 
                 // This line is the header line which says what each column represents.
-                //  Read it and parse it to find out how to interpret the rest of the 
-                //  file. 
+                // Read it and parse it to find out how to interpret the rest of the
+                // file.
                 ParseScanHeader(szLine);
 
                 // start parsing the lines
@@ -426,7 +426,7 @@ bool CScanEvaluationLogFileHandler::ReadEvaluationLog(const std::string& evaluat
             if (!fReadingScan)
                 continue;
 
-            // Split the scan information up into tokens and parse them. 
+            // Split the scan information up into tokens and parse them.
             char* szToken = (char*)szLine;
             int curCol = -1;
             while (true)
@@ -612,15 +612,15 @@ bool CScanEvaluationLogFileHandler::ReadEvaluationLog(const std::string& evaluat
             }
 
             // start reading the next line in the evaluation log (i.e. the next
-            //  spectrum in the scan). Insert the data from this spectrum into the 
-            //  CScanResult structure
+            // spectrum in the scan). Insert the data from this spectrum into the
+            // CScanResult structure
 
             // If this is the first spectrum in the new scan, then make
-            //	an initial guess for how large the arrays are going to be...
+            // an initial guess for how large the arrays are going to be...
             if (measNr == 0 && m_scanNum > 1)
             {
-                // If this is the first spectrum in a new scan, then initialize the 
-                //	size of the arrays, to save some time on re-allocating memory
+                // If this is the first spectrum in a new scan, then initialize the
+                // size of the arrays, to save some time on re-allocating memory
                 m_scan[sortOrder[m_scanNum]].InitializeArrays((long)m_scan[m_scanNum - 1].m_spec.size());
             }
 
@@ -687,8 +687,6 @@ bool CScanEvaluationLogFileHandler::ReadEvaluationLog(const std::string& evaluat
     return true;
 }
 
-/** Makes a quick scan through the evaluation-log
-    to count the number of scans in it */
 long CScanEvaluationLogFileHandler::CountScansInFile()
 {
     char  expTimeStr[] = "exposuretime"; // this string only exists in the header line.
@@ -720,7 +718,7 @@ long CScanEvaluationLogFileHandler::CountScansInFile()
                 szLine[it] = (char)tolower(szLine[it]);
             }
 
-            // find the next start of a scan 
+            // find the next start of a scan
             if (nullptr != strstr(szLine, expTimeStr))
             {
                 ++nScans;
@@ -738,7 +736,7 @@ long CScanEvaluationLogFileHandler::CountScansInFile()
 void CScanEvaluationLogFileHandler::GetScanStartTimes(std::vector<CDateTime>& startTimes)
 {
     char  scanInfoStart[] = "<scaninformation>"; // this string indicates the beginning of a 'scanInformation' section
-    char  scanInfoStop[] = "</scaninformation>"; // this string indicates the beginning of a 'scanInformation' section
+    char  scanInfoStop[] = "</scaninformation>"; // this string indicates the end of a 'scanInformation' section
     char szLine[8192];
     long  nScans = 0;
     bool inScanInfoSection = false;
@@ -771,7 +769,7 @@ void CScanEvaluationLogFileHandler::GetScanStartTimes(std::vector<CDateTime>& st
                 szLine[it] = (char)tolower(szLine[it]);
             }
 
-            // find the next start of a scan 
+            // find the next start of a scan
             if (nullptr != strstr(szLine, scanInfoStart))
             {
                 inScanInfoSection = true;
@@ -821,7 +819,6 @@ void CScanEvaluationLogFileHandler::GetScanStartTimes(std::vector<CDateTime>& st
     }
 }
 
-/** Reads and parses the 'scanInfo' header before the scan */
 void CScanEvaluationLogFileHandler::ParseScanInformation(CSpectrumInfo& scanInfo, double& flux, FILE* f)
 {
     char szLine[8192];
@@ -957,19 +954,19 @@ void CScanEvaluationLogFileHandler::ParseScanInformation(CSpectrumInfo& scanInfo
         {
             scanInfo.m_device = std::string(pt + 7);
             Remove(scanInfo.m_device, '\n'); // remove remaining strange things in the serial-number
-            MakeUpper(scanInfo.m_device);	// Convert the serial-number to all upper case letters
+            MakeUpper(scanInfo.m_device); // Convert the serial-number to all upper case letters
 
             // Extract the spectrometer-model from the serial-number of the spectrometer
-            SpectrometerModel spectrometer = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(scanInfo.m_device);
-            scanInfo.m_specModelName = spectrometer.modelName;
-            scanInfo.m_average = spectrometer.averagesSpectra;
+            SpectrometerModel spectrometerModel = CSpectrometerDatabase::GetInstance().GuessModelFromSerial(scanInfo.m_device);
+            scanInfo.m_specModelName = spectrometerModel.modelName;
+            scanInfo.m_average = spectrometerModel.averagesSpectra;
             continue;
         }
 
         pt = strstr(szLine, "spectrometer=");
         if (pt != nullptr)
         {
-            // TODO:: read in the spectrometer model somewhere
+            // TODO: read in the spectrometer model somewhere
             continue;
         }
 
@@ -1196,127 +1193,7 @@ void CScanEvaluationLogFileHandler::SortScanStartTimes(std::vector<CDateTime>& t
 
 bool CScanEvaluationLogFileHandler::WriteEvaluationLog(const std::string /*fileName*/)
 {
-    std::string string, specieName;
-    std::string wsSrc, wdSrc, phSrc;
-    CDateTime startTime;
-    /*
-    // 1. Test if the file already exists, if so then return false
-    if (IsExistingFile(fileName))
-        return false;
-
-    // 2. Write the file
-    FILE* f = fopen(fileName, "w");
-
-    for (int scanIndex = 0; scanIndex < this->m_scanNum; ++scanIndex) {
-        Evaluation::CScanResult& scan = this->m_scan[scanIndex];
-        CWindField& wind = this->m_windField[scanIndex];
-
-        scan.GetStartTime(0, startTime);
-
-        // ----------------- Create the additional scan-information ----------------------
-        string.Format("\n<scaninformation>\n");
-        string.AppendFormat("\tdate=%02d.%02d.%04d\n", startTime.day, startTime.month, startTime.year);
-        string.AppendFormat("\tstarttime=%02d:%02d:%02d\n", startTime.hour, startTime.minute, startTime.second);
-        string.AppendFormat("\tcompass=%.1lf\n", scan.GetCompass());
-        string.AppendFormat("\ttilt=%.1lf\n", scan.GetPitch());
-        string.AppendFormat("\tlat=%.6lf\n", scan.GetLatitude());
-        string.AppendFormat("\tlong=%.6lf\n", scan.GetLongitude());
-        string.AppendFormat("\talt=%ld\n", (int)scan.GetAltitude());
-
-        string.AppendFormat("\tvolcano=%s\n", m_specInfo.m_volcano.c_str());
-        string.AppendFormat("\tsite=%s\n", m_specInfo.m_site.c_str());
-        string.AppendFormat("\tobservatory=%s\n", m_specInfo.m_observatory.c_str());
-
-        string.AppendFormat("\tserial=%s\n", scan.GetSerial().c_str());
-        string.AppendFormat("\tspectrometer=%s\n", m_specInfo.m_specModelName.c_str());
-        string.AppendFormat("\tchannel=%d\n", m_specInfo.m_channel);
-        string.AppendFormat("\tconeangle=%.1lf\n", scan.GetConeAngle());
-        string.AppendFormat("\tinterlacesteps=%d\n", m_specInfo.m_interlaceStep);
-        string.AppendFormat("\tstartchannel=%d\n", m_specInfo.m_startChannel);
-        string.AppendFormat("\tspectrumlength=%d\n", 2048);
-        string.AppendFormat("\tflux=%.2lf\n", scan.GetFlux());
-        string.AppendFormat("\tbattery=%.2f\n", scan.GetBatteryVoltage());
-        string.AppendFormat("\ttemperature=%.2f\n", scan.GetTemperature());
-        // The mode
-        if (scan.IsDirectSunMeasurement())
-            string.AppendFormat("\tmode=direct_sun\n");
-        else if (scan.IsLunarMeasurement())
-            string.AppendFormat("\tmode=lunar\n");
-        else if (scan.IsWindMeasurement())
-            string.AppendFormat("\tmode=wind\n");
-        else if (scan.IsStratosphereMeasurement())
-            string.AppendFormat("\tmode=stratospheric\n");
-        else if (scan.IsCompositionMeasurement())
-            string.AppendFormat("\tmode=composition\n");
-        else
-            string.AppendFormat("\tmode=plume\n");
-
-        double maxIntensity = CSpectrometerDatabase::GetInstance().GetModel(m_specInfo.m_specModelName).maximumIntensityForSingleReadout;
-
-        // Finally, the version of the file and the version of the program
-        string.AppendFormat("\tsoftwareversion=%d.%d\n", CVersion::majorNumber, CVersion::minorNumber);
-        string.AppendFormat("\tcompiledate=%s\n", __DATE__);
-
-        string.AppendFormat("</scaninformation>\n\n");
-        fprintf(f, string);
-
-        // ----------------- Create the flux-information ----------------------
-        wind.GetWindSpeedSource(wsSrc);
-        wind.GetWindDirectionSource(wdSrc);
-        wind.GetPlumeHeightSource(phSrc);
-        string.Format("<fluxinfo>\n");
-        string.AppendFormat("\tflux=%.4lf\n", scan.GetFlux());
-        string.AppendFormat("\twindspeed=%.4lf\n", wind.GetWindSpeed());
-        string.AppendFormat("\twinddirection=%.4lf\n", wind.GetWindDirection());
-        string.AppendFormat("\tplumeheight=%.2lf\n", wind.GetPlumeHeight());
-        string.AppendFormat("\twindspeedsource=%s\n", (LPCSTR)wsSrc);
-        string.AppendFormat("\twinddirectionsource=%s\n", (LPCSTR)wdSrc);
-        string.AppendFormat("\tplumeheightsource=%s\n", (LPCSTR)phSrc);
-        //if(fabs(spectrometer.m_scanner.compass) > 360.0)
-        //	string.AppendFormat("\tcompasssource=compassreading\n");
-        //else
-        //	string.AppendFormat("\tcompasssource=user\n");
-        string.AppendFormat("</fluxinfo>\n");
-        fprintf(f, string);
-
-        // ----------------------- write the header --------------------------------
-        string.Format("#scanangle\tstarttime\tstoptime\tname\tspecsaturation\tfitsaturation\tdelta\tchisquare\texposuretime\tnumspec\t");
-
-        for (int itSpecie = 0; itSpecie < scan.GetSpecieNum(0); ++itSpecie) {
-            specieName.Format("%s", scan.GetSpecieName(0, itSpecie).c_str());
-            string.AppendFormat("column(%s)\tcolumnerror(%s)\t", (LPCSTR)specieName, (LPCSTR)specieName);
-            string.AppendFormat("shift(%s)\tshifterror(%s)\t", (LPCSTR)specieName, (LPCSTR)specieName);
-            string.AppendFormat("squeeze(%s)\tsqueezeerror(%s)\t", (LPCSTR)specieName, (LPCSTR)specieName);
-        }
-        string.AppendFormat("isgoodpoint\toffset\tflag");
-        string.AppendFormat("\n<spectraldata>\n");
-
-        fprintf(f, string);
-
-
-        // ------------------- Then write the parameters for each spectrum ---------------------------
-        for (unsigned long itSpectrum = 0; itSpectrum < scan.GetEvaluatedNum(); ++itSpectrum) {
-            // 3a. Pretty print the result and the spectral info into a string
-            CEvaluationResult result;
-            scan.GetResult(itSpectrum, result);
-
-            FormatEvaluationResult(&scan.GetSpectrumInfo(itSpectrum), &result, 0.0, scan.GetSpecieNum(itSpectrum), string);
-
-            // 3b. Write it to the evaluation log file
-            fprintf(f, string);
-            fprintf(f, "\n");
-        }
-        fprintf(f, "</spectraldata>\n");
-
-    }
-
-
-
-    // Remember to close the file
-    fclose(f);
-    */
-
-    return 0;
+    return false;
 }
 
 void CScanEvaluationLogFileHandler::FormatEvaluationResult(
@@ -1344,8 +1221,8 @@ void CScanEvaluationLogFileHandler::FormatEvaluationResult(
     destination += SimplifyString(info->m_name) + std::string("\t");
 
     // 6. The (maximum) saturation ratio of the whole spectrum,
-    //			the (maximum) saturation ratio in the fit-region
-    //			and the normalized maximum intensity of the whole spectrum
+    //   the (maximum) saturation ratio in the fit-region
+    //   and the normalized maximum intensity of the whole spectrum
     if (maxIntensity > 0.0)
     {
         sprintf(tempBuffer, "%.2lf\t", info->m_peakIntensity / maxIntensity);
